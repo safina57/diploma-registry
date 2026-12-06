@@ -1,0 +1,20 @@
+# Node and Hardhat
+node_modules/
+blockchain/artifacts/
+blockchain/cache/
+
+# Geth chain data and secrets: never commit keys or passwords
+network/**/data/
+network/**/geth/
+**/keystore/
+nodekey
+*.sec
+password*.txt
+.env
+.env.*
+!.env.example
+
+# Report sources stay local
+report/
+
+.DS_Store
