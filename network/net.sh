@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# Manage the two 3-node networks. Usage: ./net.sh <command> [pow|clique] [node]
+set -euo pipefail
+cd "$(dirname "$0")"
+
+NODES="university ministry verifier"
+IMAGE=ethereum/client-go:v1.11.6
+
+usage() {
+  cat <<'EOF'
+./net.sh setup                    create the accounts and the Clique genesis (once)
+./net.sh up      <pow|clique>     start the 3 nodes and connect them
+./net.sh status  <pow|clique>     peers, block number and block hash of each node
+./net.sh roles   <pow|clique>     who produced the latest blocks
+./net.sh console <pow|clique> <node>
+./net.sh stop    <pow|clique> <node>   stop one node
+./net.sh start   <pow|clique> <node>   restart it and reconnect it to the others
+./net.sh down    <pow|clique>     stop the nodes, keep the chain
+./net.sh reset   <pow|clique>     stop the nodes and delete the chain
+EOF
+  exit 1
+}
+
+compose() { docker compose --env-file "$NET/settings.env" -f compose.yml "$@"; }
+js() { docker exec "$NET-$1" geth --exec "$2" attach /data/geth.ipc; }
+
+new_account() { # folder
+  mkdir -p "$1"
+  (umask 077; openssl rand -hex 24 > "$1/password")
+  docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD/$1:/s" $IMAGE \
+    account new --datadir /tmp/d --keystore /s/keystore --password /s/password >/dev/null
+  echo "0x$(basename "$1"/keystore/UTC* | sed 's/.*--//')" > "$1/address"
+}
+
+setup() {
+  if [ -d secrets ]; then echo "secrets/ already exists, nothing to do."; return; fi
+  for a in $NODES issuer; do new_account "secrets/$a"; echo "$a $(cat secrets/$a/address)"; done
+  signers=$(for n in $NODES; do sed 's/^0x//' "secrets/$n/address"; done | sort | tr -d '\n')
+  issuer=$(sed 's/^0x//' secrets/issuer/address)
+  sed -e "s/__SIGNERS__/$signers/" -e "s/__ISSUER__/$issuer/" \
+    clique/genesis.template.json > clique/genesis.json
+}
+
+connect() { # link every pair of nodes with admin.addPeer
+  for n in $NODES; do
+    until js "$n" 'net.version' >/dev/null 2>&1; do sleep 1; done
+  done
+  for a in $NODES; do
+    ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$NET-$a")
+    enode=$(js "$a" admin.nodeInfo.enode | tr -d '"' | sed "s/@[^:]*:/@$ip:/")
+    for b in $NODES; do
+      [ "$a" = "$b" ] || js "$b" "admin.addPeer('$enode')" >/dev/null
+    done
+  done
+}
+
+status() {
+  low=
+  for n in $NODES; do
+    h=$(js "$n" eth.blockNumber)
+    if [ -z "$low" ] || [ "$h" -lt "$low" ]; then low=$h; fi
+  done
+  for n in $NODES; do
+    echo "== $NET-$n"
+    echo "admin.peers       $(js "$n" 'admin.peers.map(function(p){return p.name.split("/")[1]+" "+p.network.remoteAddress.split(":")[0]}).join(", ")' | tr -d '"')"
+    echo "eth.blockNumber   $(js "$n" eth.blockNumber)"
+    echo "hash of block $low  $(js "$n" "eth.getBlock($low).hash" | tr -d '"')"
+  done
+}
+
+roles() {
+  names=
+  for n in $NODES; do names="$names'$(cat secrets/$n/address)':'$n',"; done
+  if [ "$NET" = pow ]; then
+    for n in $NODES; do echo "$n: eth.mining = $(js "$n" eth.mining)"; done
+    who='eth.getBlock(i).miner'
+  else
+    echo "clique.getSigners():"
+    js verifier 'clique.getSigners().join("\n")' | tr -d '"' | sed 's/\\n/\
+/g'
+    who='clique.getSigner(eth.getBlock(i).hash)'
+  fi
+  js verifier "(function(){var N={$names},o=[],h=eth.blockNumber;for(var i=Math.max(1,h-8);i<=h;i++)o.push('block '+i+'  '+N[$who]);return o.join(';')})()" | tr -d '"' | tr ';' '\n'
+}
+
+CMD=${1:-}; NET=${2:-}
+[ "$CMD" = setup ] && { setup; exit; }
+case "$NET" in pow|clique) ;; *) usage ;; esac
+case "$CMD" in
+  up) [ -d secrets ] || setup; compose up -d; connect ;;
+  status) status ;;
+  roles) roles ;;
+  console) docker exec -it "$NET-${3:?node name}" geth attach /data/geth.ipc ;;
+  stop) docker stop "$NET-${3:?node name}" ;;
+  start) docker start "$NET-${3:?node name}"; connect ;;
+  down) compose down ;;
+  reset) compose down -v ;;
+  *) usage ;;
+esac

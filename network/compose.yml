@@ -1,0 +1,58 @@
+# One file for both networks. net.sh picks pow/settings.env or clique/settings.env.
+name: diplomas-${NETWORK}
+
+x-node: &node
+  image: ethereum/client-go:v1.11.6
+  entrypoint: ["sh", "/start-node.sh"]
+  stop_grace_period: 60s
+
+x-env: &env
+  NETWORK: ${NETWORK}
+  CHAIN_ID: ${CHAIN_ID}
+
+services:
+  university:
+    <<: *node
+    container_name: ${NETWORK}-university
+    environment: { <<: *env, NODE: university }
+    volumes:
+      - ./start-node.sh:/start-node.sh:ro
+      - ./${NETWORK}/genesis.json:/genesis.json:ro
+      - ./secrets/university:/secrets:ro
+      - university:/data
+    ports: ["127.0.0.1:${RPC_UNIVERSITY}:8545"]
+    networks: { chain: { ipv4_address: "${SUBNET}.11" } }
+
+  ministry:
+    <<: *node
+    container_name: ${NETWORK}-ministry
+    environment: { <<: *env, NODE: ministry }
+    volumes:
+      - ./start-node.sh:/start-node.sh:ro
+      - ./${NETWORK}/genesis.json:/genesis.json:ro
+      - ./secrets/ministry:/secrets:ro
+      - ministry:/data
+    ports: ["127.0.0.1:${RPC_MINISTRY}:8545"]
+    networks: { chain: { ipv4_address: "${SUBNET}.12" } }
+
+  verifier:
+    <<: *node
+    container_name: ${NETWORK}-verifier
+    environment: { <<: *env, NODE: verifier }
+    volumes:
+      - ./start-node.sh:/start-node.sh:ro
+      - ./${NETWORK}/genesis.json:/genesis.json:ro
+      - ./secrets/verifier:/secrets:ro
+      - verifier:/data
+    ports: ["127.0.0.1:${RPC_VERIFIER}:8545"]
+    networks: { chain: { ipv4_address: "${SUBNET}.13" } }
+
+volumes:
+  university:
+  ministry:
+  verifier:
+
+networks:
+  chain:
+    ipam:
+      config: [{ subnet: "${SUBNET}.0/24" }]
