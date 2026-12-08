@@ -4,7 +4,7 @@ GL5 Blockchain project, INSAT, 2026/2027.
 
 A university issues diplomas by recording their SHA-256 hash (or the Merkle root of a whole class) in the `CertificateRegistry` smart contract. A recruiter checks a PDF through read only calls to the Verifier node. PDFs and personal data never go on chain.
 
-**Status:** both 3-node networks work. The contract, applications and measurements come next.
+**Status:** both 3-node networks work. First consensus measurements are done. The contract and applications come next.
 
 ## Team
 
@@ -68,7 +68,7 @@ To complete in week 3.
 
 ## Reproduce the measurements
 
-To complete in week 4.
+Requires Node.js (tested with 26.8). Consensus: see [experiments/consensus](experiments/consensus/README.md). Gas and resilience come in week 4.
 
 ## Git rules
 
