@@ -56,6 +56,7 @@ cd network
 - Nodes run with `--nodiscover`, so `net.sh` links them with `admin.addPeer`.
 - RPC ports are open on this computer only and expose `eth`, `net` and `web3`.
 - `setup` writes keys and passwords in `network/secrets/`, which Git ignores. Each computer therefore has its own addresses and its own Clique genesis, built from `clique/genesis.template.json`.
+- Captures of both networks in sync are in `docs/captures`.
 - The `issuer` account will issue diplomas. It is separate from the sealing accounts and is never unlocked on a node.
 
 ## Test and deploy the contract
