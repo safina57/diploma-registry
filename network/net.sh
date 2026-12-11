@@ -8,7 +8,7 @@ IMAGE=ethereum/client-go:v1.11.6
 
 usage() {
   cat <<'EOF'
-./net.sh setup                    create the accounts and the Clique genesis (once)
+./net.sh setup                    create the missing accounts and the Clique genesis
 ./net.sh up      <pow|clique>     start the 3 nodes and connect them
 ./net.sh status  <pow|clique>     peers, block number and block hash of each node
 ./net.sh roles   <pow|clique>     who produced the latest blocks
@@ -32,9 +32,12 @@ new_account() { # folder
   echo "0x$(basename "$1"/keystore/UTC* | sed 's/.*--//')" > "$1/address"
 }
 
-setup() {
-  if [ -d secrets ]; then echo "secrets/ already exists, nothing to do."; return; fi
-  for a in $NODES issuer; do new_account "secrets/$a"; echo "$a $(cat secrets/$a/address)"; done
+setup() { # safe to run again: only creates what is missing
+  mkdir -p secrets
+  for a in $NODES issuer admin; do
+    [ -f "secrets/$a/address" ] || { new_account "secrets/$a"; echo "$a $(cat secrets/$a/address)"; }
+  done
+  [ -f clique/genesis.json ] && return
   signers=$(for n in $NODES; do sed 's/^0x//' "secrets/$n/address"; done | sort | tr -d '\n')
   issuer=$(sed 's/^0x//' secrets/issuer/address)
   sed -e "s/__SIGNERS__/$signers/" -e "s/__ISSUER__/$issuer/" \
@@ -87,7 +90,7 @@ CMD=${1:-}; NET=${2:-}
 [ "$CMD" = setup ] && { setup; exit; }
 case "$NET" in pow|clique) ;; *) usage ;; esac
 case "$CMD" in
-  up) [ -d secrets ] || setup; compose up -d; connect ;;
+  up) setup; compose up -d; connect ;;
   status) status ;;
   roles) roles ;;
   console) docker exec -it "$NET-${3:?node name}" geth attach /data/geth.ipc ;;
