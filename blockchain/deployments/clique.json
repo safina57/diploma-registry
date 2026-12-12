@@ -1,0 +1,10 @@
+{
+  "network": "clique",
+  "chainId": 2027,
+  "address": "0xE74a223432382936298c987234246d2Bc75893Ce",
+  "admin": "0xb85973C3BE8b1DDD814Fa8ebb558b3AE4cCb568f",
+  "issuer": "0x8d85c9b6b8197aEac5Eb0525709A0A966126D425",
+  "transaction": "0xb0e141541a2429d3aad704854faed315372776dab0061543f991b0b88f807b7f",
+  "block": 172,
+  "gasUsed": 1035681
+}
