@@ -4,7 +4,7 @@ GL5 Blockchain project, INSAT, 2026/2027.
 
 A university issues diplomas by recording their SHA-256 hash (or the Merkle root of a whole class) in the `CertificateRegistry` smart contract. A recruiter checks a PDF through read only calls to the Verifier node. PDFs and personal data never go on chain.
 
-**Status:** both 3-node networks work. First consensus measurements are done. The contract and applications come next.
+**Status:** both 3-node networks work. First consensus measurements are done. The contract is tested and deployed on both networks. The applications come next.
 
 ## Team
 
@@ -26,6 +26,8 @@ Mohamed Amine Haouas, Kacem Mathlouthi, Oussema Kraiem, Mootez Souilem. See the 
 |---|---|
 | Docker with Compose | tested with Docker 29.8 and Compose 5.6, about 4 GB of memory for the PoW network |
 | Geth | 1.11.6, from the `ethereum/client-go:v1.11.6` image, nothing to install |
+| Node.js | tested with 26.8 |
+| Hardhat, Solidity | 2.x and 0.8.28, installed by `npm install` |
 | Bash and OpenSSL | included on macOS and Linux, use WSL on Windows |
 
 Geth 1.11.6 supports both Ethash (PoW, removed in 1.12) and Clique (PoA, removed in 1.14).
@@ -34,7 +36,7 @@ Geth 1.11.6 supports both Ethash (PoW, removed in 1.12) and Clique (PoA, removed
 
 ```sh
 cd network
-./net.sh setup          # once: creates the accounts and the Clique genesis
+./net.sh setup          # creates the missing accounts and the Clique genesis
 ./net.sh up clique      # or: pow
 ./net.sh status clique  # peers, block number and hash on the 3 nodes
 ./net.sh roles clique   # who produced the latest blocks
@@ -57,11 +59,25 @@ cd network
 - RPC ports are open on this computer only and expose `eth`, `net` and `web3`.
 - `setup` writes keys and passwords in `network/secrets/`, which Git ignores. Each computer therefore has its own addresses and its own Clique genesis, built from `clique/genesis.template.json`.
 - Captures of both networks in sync are in `docs/captures`.
-- The `issuer` account will issue diplomas. It is separate from the sealing accounts and is never unlocked on a node.
+- The `issuer` account belongs to the University and issues diplomas. The `admin` account deploys the contract and manages roles. Both are separate from the sealing accounts and are never unlocked on a node.
 
 ## Test and deploy the contract
 
-To complete in week 2.
+```sh
+cd blockchain
+npm install
+npm test                # local Hardhat network, no Geth node needed
+
+cd ../network && ./net.sh up clique && cd ../blockchain   # or: pow
+npm run deploy:clique   # writes deployments/clique.json
+npm run check:clique    # issues, checks and revokes fictional diplomas on the network
+```
+
+- `deployments/` holds the address of the contract on each network. Addresses belong to the computer that deployed: deploy again on a new computer or after `net.sh reset`.
+- `deploy` first sends test money to the `admin` and `issuer` accounts if they need it. On PoW, the University must have mined a few blocks.
+- On its first use, Hardhat may ask to send usage data. Answer `n`, or set `HARDHAT_DISABLE_TELEMETRY_PROMPT=true`.
+- The compiler uses `evmVersion: "paris"`, because both networks stop at the London upgrade.
+- Results, gas figures and the Merkle convention: [docs/contract.md](docs/contract.md).
 
 ## Run the applications
 
