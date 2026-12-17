@@ -1,21 +1,66 @@
-import { Button } from "@/components/ui/button"
+import { useEffect, useState } from "react"
+import { cn } from "cn"
+
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { networkLabels, networks, type NetworkName } from "@/lib/registry"
+import { CheckPage } from "@/pages/check"
+import { UniversityPage } from "@/pages/university"
+
+const names = Object.keys(networks) as NetworkName[]
+const pages = { check: "Check a diploma", university: "University" }
+const currentPage = () => (location.hash === "#university" ? "university" : "check")
 
 export function App() {
+  const [page, setPage] = useState(currentPage)
+  const [network, setNetwork] = useState<NetworkName>("clique")
+
+  useEffect(() => {
+    const update = () => setPage(currentPage())
+    addEventListener("hashchange", update)
+    return () => removeEventListener("hashchange", update)
+  }, [])
+
+  // A new key clears the page when the network changes: results belong to one network.
+  const Page = page === "check" ? CheckPage : UniversityPage
   return (
-    <div className="flex min-h-svh p-6">
-      <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
-        <div>
-          <h1 className="font-medium">Project ready!</h1>
-          <p>You may now add components and start building.</p>
-          <p>We&apos;ve already added the button component for you.</p>
-          <Button className="mt-2">Button</Button>
-        </div>
-        <div className="font-mono text-xs text-muted-foreground">
-          (Press <kbd>d</kbd> to toggle dark mode)
-        </div>
-      </div>
+    <div className="flex min-h-svh flex-col">
+      <header className="flex flex-wrap items-center gap-x-8 gap-y-3 border-b px-5 py-3 md:px-10">
+        <a href="#check" className="flex items-center gap-3 font-semibold">
+          <img src="/insat.png" alt="INSAT" className="size-11" />
+          Diploma registry
+        </a>
+        <nav className="flex gap-6">
+          {Object.entries(pages).map(([id, label]) => (
+            <a
+              key={id}
+              href={`#${id}`}
+              aria-current={page === id ? "page" : undefined}
+              className={cn(
+                "border-b-2 border-transparent py-2 hover:text-primary",
+                page === id && "border-primary font-medium"
+              )}
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+        <ToggleGroup
+          aria-label="Network"
+          variant="outline"
+          spacing={0}
+          deselectable={false}
+          value={[network]}
+          onValueChange={([value]) => value && setNetwork(value as NetworkName)}
+          className="ml-auto"
+        >
+          {names.map((name) => (
+            <ToggleGroupItem key={name} value={name} className="px-3">
+              {networkLabels[name]}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+      </header>
+      <Page key={`${page}-${network}`} network={network} />
     </div>
   )
 }
-
-export default App
