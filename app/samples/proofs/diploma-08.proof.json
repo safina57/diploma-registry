@@ -1,0 +1,12 @@
+{
+  "batchId": 5,
+  "diplomaHash": "0xd9413da0705a5db54affa1e584696fca8947b309448833cfcf1ff70e4e6da012",
+  "proof": [
+    "0xc3bd4d28c871dc44d921cd1e6684dbb9279054c268f21c9ead4d3d3512fb45ed",
+    "0x1c1a7d5c124e830ccf174afb0ab7536b3120ef7a00015428b43fb6ea8d0c93ed",
+    "0x4e2eed073a129d52df0ecb233a1c848b43284d670bc26923fefc3c768c8e390f"
+  ],
+  "merkleRoot": "0x333ac618d9e5a13d555926c665b90dd8db66b874c68eb5405e7f6b5ee3964b97",
+  "contractAddress": "0xE74a223432382936298c987234246d2Bc75893Ce",
+  "chainId": 2027
+}
