@@ -4,7 +4,7 @@ GL5 Blockchain project, INSAT, 2026/2027.
 
 A university issues diplomas by recording their SHA-256 hash (or the Merkle root of a whole class) in the `CertificateRegistry` smart contract. A recruiter checks a PDF through read only calls to the Verifier node. PDFs and personal data never go on chain.
 
-**Status:** both 3-node networks work. First consensus measurements are done. The contract is tested and deployed on both networks. The applications come next.
+**Status:** both 3-node networks work. First consensus measurements are done. The contract is tested and deployed on both networks. The application issues, checks and revokes diplomas. Resilience tests and final measurements come next.
 
 ## Team
 
@@ -16,7 +16,7 @@ Mohamed Amine Haouas, Kacem Mathlouthi, Oussema Kraiem, Mootez Souilem. See the 
 |---|---|
 | `network/pow`, `network/clique` | Genesis, configuration and start scripts of the two 3-node networks |
 | `blockchain` | Hardhat project: contract, tests, deployment scripts |
-| `app/issuer`, `app/verifier` | Issuing and verification applications |
+| `app` | Web application: verification page, University page, fictional diplomas |
 | `experiments` | Scripts, raw data and graphs (consensus, gas, resilience) |
 | `docs` | Work split, bibliography, captures, STRIDE |
 
@@ -81,7 +81,20 @@ npm run check:clique    # issues, checks and revokes fictional diplomas on the n
 
 ## Run the applications
 
-To complete in week 3.
+Deploy the contract first (see above) and keep the network running.
+
+```sh
+cd app
+npm install
+npm run dev             # then open http://localhost:5173
+npm test                # Merkle tree and proof files (needs npm install in blockchain too)
+npm run diplomas        # creates the 12 fictional diplomas again
+```
+
+- **Check a diploma:** choose a PDF, and its proof file if it was issued with a class.
+- **University:** open the account with the file in `network/secrets/issuer/keystore` and the password in `network/secrets/issuer/password`. Then issue or revoke.
+- The proof files in `app/samples/proofs` belong to the contract and batch of the computer that issued them. On another computer, issue the class and download new ones.
+- Demo of scenarios 1 to 6 and technical choices: [docs/application.md](docs/application.md).
 
 ## Reproduce the measurements
 
