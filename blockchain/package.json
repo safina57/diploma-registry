@@ -6,6 +6,8 @@
     "report": "NO_COLOR=1 hardhat test > ../docs/test-run.txt",
     "deploy:pow": "hardhat run scripts/deploy.js --network pow",
     "deploy:clique": "hardhat run scripts/deploy.js --network clique",
+    "gas:pow": "hardhat run scripts/gas.js --network pow",
+    "gas:clique": "hardhat run scripts/gas.js --network clique",
     "check:pow": "hardhat run scripts/check.js --network pow",
     "check:clique": "hardhat run scripts/check.js --network clique"
   },
