@@ -15,6 +15,8 @@ usage() {
 ./net.sh console <pow|clique> <node>
 ./net.sh stop    <pow|clique> <node>   stop one node
 ./net.sh start   <pow|clique> <node>   restart it and reconnect it to the others
+./net.sh split   <pow|clique> <node>   cut one node off from the two others (partition)
+./net.sh join    <pow|clique>     reconnect all the nodes
 ./net.sh down    <pow|clique>     stop the nodes, keep the chain
 ./net.sh reset   <pow|clique>     stop the nodes and delete the chain
 EOF
@@ -44,15 +46,35 @@ setup() { # safe to run again: only creates what is missing
     clique/genesis.template.json > clique/genesis.json
 }
 
-connect() { # link every pair of nodes with admin.addPeer
+enode() { # address of a node inside the Docker network
+  ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$NET-$1")
+  js "$1" admin.nodeInfo.enode | tr -d '"' | sed "s/@[^:]*:/@$ip:/"
+}
+
+split() { # remove the links between node $1 and the others, on both sides
+  alone=$(enode "$1")
   for n in $NODES; do
+    [ "$n" = "$1" ] && continue
+    other=$(enode "$n")
+    # Repeated, because the other side may dial again before it has removed the link too.
+    for _ in 1 2 3; do
+      js "$1" "admin.removePeer('$other')" >/dev/null
+      js "$n" "admin.removePeer('$alone')" >/dev/null
+    done
+  done
+}
+
+connect() { # link every pair of running nodes with admin.addPeer
+  running=
+  for n in $NODES; do
+    [ "$(docker inspect -f '{{.State.Running}}' "$NET-$n")" = true ] || continue
+    running="$running $n"
     until js "$n" 'net.version' >/dev/null 2>&1; do sleep 1; done
   done
-  for a in $NODES; do
-    ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$NET-$a")
-    enode=$(js "$a" admin.nodeInfo.enode | tr -d '"' | sed "s/@[^:]*:/@$ip:/")
-    for b in $NODES; do
-      [ "$a" = "$b" ] || js "$b" "admin.addPeer('$enode')" >/dev/null
+  for a in $running; do
+    address=$(enode "$a")
+    for b in $running; do
+      [ "$a" = "$b" ] || js "$b" "admin.addPeer('$address')" >/dev/null
     done
   done
 }
@@ -96,6 +118,8 @@ case "$CMD" in
   console) docker exec -it "$NET-${3:?node name}" geth attach /data/geth.ipc ;;
   stop) docker stop "$NET-${3:?node name}" ;;
   start) docker start "$NET-${3:?node name}"; connect ;;
+  split) split "${3:?node name}" ;;
+  join) connect ;;
   down) compose down ;;
   reset) compose down -v ;;
   *) usage ;;
