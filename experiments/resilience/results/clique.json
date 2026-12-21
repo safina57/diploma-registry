@@ -1,0 +1,355 @@
+{
+  "network": "clique",
+  "date": "2026-12-25T11:36:37.301Z",
+  "summary": {
+    "restartResyncSeconds": 10,
+    "unplugResyncSeconds": 1,
+    "partitionResyncSeconds": 1,
+    "replacedBlocks": {
+      "university": 1,
+      "ministry": 0,
+      "verifier": 0
+    },
+    "diplomaMovedToAnotherBlock": true,
+    "blocksWithAllProducers": 8,
+    "blocksWithOneStopped": 8,
+    "blocksWithTwoStopped": 0,
+    "waitingDiplomaConfirmedSeconds": 13,
+    "producersResyncSeconds": 1
+  },
+  "events": [
+    {
+      "second": 1,
+      "label": "starting state",
+      "states": [
+        {
+          "node": "university",
+          "block": 427,
+          "hash": "0xbb842a8182d8819bf3560fb18858468c2fa12c5c19b4ad5f161a3ec10772580e",
+          "peers": 2,
+          "waiting": 0
+        },
+        {
+          "node": "ministry",
+          "block": 427,
+          "hash": "0xbb842a8182d8819bf3560fb18858468c2fa12c5c19b4ad5f161a3ec10772580e",
+          "peers": 2,
+          "waiting": 0
+        },
+        {
+          "node": "verifier",
+          "block": 427,
+          "hash": "0xbb842a8182d8819bf3560fb18858468c2fa12c5c19b4ad5f161a3ec10772580e",
+          "peers": 2,
+          "waiting": 0
+        }
+      ]
+    },
+    {
+      "second": 24,
+      "label": "Verifier stopped, the others continue",
+      "states": [
+        {
+          "node": "university",
+          "block": 431,
+          "hash": "0x9e03421169cc4dce12dc54b1e951d0964bf7c8b527340170a3c691719e54dbba",
+          "peers": 1,
+          "waiting": 0,
+          "diploma": "valid"
+        },
+        {
+          "node": "ministry",
+          "block": 431,
+          "hash": "0x9e03421169cc4dce12dc54b1e951d0964bf7c8b527340170a3c691719e54dbba",
+          "peers": 1,
+          "waiting": 0,
+          "diploma": "valid"
+        },
+        {
+          "node": "verifier",
+          "stopped": true
+        }
+      ]
+    },
+    {
+      "second": 36,
+      "label": "after the restart",
+      "states": [
+        {
+          "node": "university",
+          "block": 434,
+          "hash": "0xb8132131dd643b17a4614398181cd371e882299b9176a3258000a05adeeaa278",
+          "peers": 2,
+          "waiting": 0,
+          "diploma": "valid"
+        },
+        {
+          "node": "ministry",
+          "block": 434,
+          "hash": "0xb8132131dd643b17a4614398181cd371e882299b9176a3258000a05adeeaa278",
+          "peers": 2,
+          "waiting": 0,
+          "diploma": "valid"
+        },
+        {
+          "node": "verifier",
+          "block": 434,
+          "hash": "0xb8132131dd643b17a4614398181cd371e882299b9176a3258000a05adeeaa278",
+          "peers": 2,
+          "waiting": 0,
+          "diploma": "valid"
+        }
+      ]
+    },
+    {
+      "second": 64,
+      "label": "Verifier unplugged",
+      "states": [
+        {
+          "node": "university",
+          "block": 440,
+          "hash": "0xcfb3cb8438e4e37c4ab898983d7e08c2ace535a9d55d8f2ddb1b12bc236ecc5e",
+          "peers": 2,
+          "waiting": 0
+        },
+        {
+          "node": "ministry",
+          "block": 440,
+          "hash": "0xcfb3cb8438e4e37c4ab898983d7e08c2ace535a9d55d8f2ddb1b12bc236ecc5e",
+          "peers": 2,
+          "waiting": 0
+        },
+        {
+          "node": "verifier",
+          "block": 435,
+          "hash": "0x5d083e19302dea64ac33dd681624726c1455920fb9f9e44ba3f4ce8b8bb4ec8f",
+          "peers": 2,
+          "waiting": 0
+        }
+      ]
+    },
+    {
+      "second": 66,
+      "label": "after reconnection",
+      "states": [
+        {
+          "node": "university",
+          "block": 440,
+          "hash": "0xcfb3cb8438e4e37c4ab898983d7e08c2ace535a9d55d8f2ddb1b12bc236ecc5e",
+          "peers": 2,
+          "waiting": 0,
+          "diploma": "valid"
+        },
+        {
+          "node": "ministry",
+          "block": 440,
+          "hash": "0xcfb3cb8438e4e37c4ab898983d7e08c2ace535a9d55d8f2ddb1b12bc236ecc5e",
+          "peers": 2,
+          "waiting": 0,
+          "diploma": "valid"
+        },
+        {
+          "node": "verifier",
+          "block": 440,
+          "hash": "0xcfb3cb8438e4e37c4ab898983d7e08c2ace535a9d55d8f2ddb1b12bc236ecc5e",
+          "peers": 2,
+          "waiting": 0,
+          "diploma": "valid"
+        }
+      ]
+    },
+    {
+      "second": 66,
+      "label": "before the partition",
+      "states": [
+        {
+          "node": "university",
+          "block": 440,
+          "hash": "0xcfb3cb8438e4e37c4ab898983d7e08c2ace535a9d55d8f2ddb1b12bc236ecc5e",
+          "peers": 2,
+          "waiting": 0
+        },
+        {
+          "node": "ministry",
+          "block": 440,
+          "hash": "0xcfb3cb8438e4e37c4ab898983d7e08c2ace535a9d55d8f2ddb1b12bc236ecc5e",
+          "peers": 2,
+          "waiting": 0
+        },
+        {
+          "node": "verifier",
+          "block": 440,
+          "hash": "0xcfb3cb8438e4e37c4ab898983d7e08c2ace535a9d55d8f2ddb1b12bc236ecc5e",
+          "peers": 2,
+          "waiting": 0
+        }
+      ]
+    },
+    {
+      "second": 112,
+      "label": "during the partition",
+      "states": [
+        {
+          "node": "university",
+          "block": 441,
+          "hash": "0x863a568d2b64fa7fa46dddf4a3597a4b79afba669dec61722e390843e293c3ad",
+          "peers": 0,
+          "waiting": 0,
+          "diploma": "valid"
+        },
+        {
+          "node": "ministry",
+          "block": 449,
+          "hash": "0x7dfcc90f7bb40d9adc9699b821b24eb43a881690b50a8372e530416fe4e50646",
+          "peers": 1,
+          "waiting": 0,
+          "diploma": "unknown"
+        },
+        {
+          "node": "verifier",
+          "block": 449,
+          "hash": "0x7dfcc90f7bb40d9adc9699b821b24eb43a881690b50a8372e530416fe4e50646",
+          "peers": 1,
+          "waiting": 0,
+          "diploma": "unknown"
+        }
+      ]
+    },
+    {
+      "second": 116,
+      "label": "after reconnection",
+      "states": [
+        {
+          "node": "university",
+          "block": 450,
+          "hash": "0x4d70c53775291723f25f467653e12b945234c003b3521f62295c1ea4f13bf9a2",
+          "peers": 2,
+          "waiting": 1,
+          "diploma": "unknown"
+        },
+        {
+          "node": "ministry",
+          "block": 450,
+          "hash": "0x4d70c53775291723f25f467653e12b945234c003b3521f62295c1ea4f13bf9a2",
+          "peers": 2,
+          "waiting": 1,
+          "diploma": "unknown"
+        },
+        {
+          "node": "verifier",
+          "block": 450,
+          "hash": "0x4d70c53775291723f25f467653e12b945234c003b3521f62295c1ea4f13bf9a2",
+          "peers": 2,
+          "waiting": 1,
+          "diploma": "unknown"
+        }
+      ]
+    },
+    {
+      "second": 125,
+      "label": "diploma transaction finally in block 451",
+      "states": [
+        {
+          "node": "university",
+          "block": 452,
+          "hash": "0xc9295c28299cb6932b76e28636b1f655ff7c49f193f7cec61c80a0e02ec74432",
+          "peers": 2,
+          "waiting": 0,
+          "diploma": "valid"
+        },
+        {
+          "node": "ministry",
+          "block": 452,
+          "hash": "0xc9295c28299cb6932b76e28636b1f655ff7c49f193f7cec61c80a0e02ec74432",
+          "peers": 2,
+          "waiting": 0,
+          "diploma": "valid"
+        },
+        {
+          "node": "verifier",
+          "block": 452,
+          "hash": "0xc9295c28299cb6932b76e28636b1f655ff7c49f193f7cec61c80a0e02ec74432",
+          "peers": 2,
+          "waiting": 0,
+          "diploma": "valid"
+        }
+      ]
+    },
+    {
+      "second": 206,
+      "label": "one producer stopped: 8 blocks in 40 s",
+      "states": [
+        {
+          "node": "university",
+          "block": 468,
+          "hash": "0x1164640efbeb21795f4d2589c8888ebdd3ed1be2101fd964c612fc33b1e48d09",
+          "peers": 1,
+          "waiting": 0
+        },
+        {
+          "node": "ministry",
+          "stopped": true
+        },
+        {
+          "node": "verifier",
+          "block": 468,
+          "hash": "0x1164640efbeb21795f4d2589c8888ebdd3ed1be2101fd964c612fc33b1e48d09",
+          "peers": 1,
+          "waiting": 0
+        }
+      ]
+    },
+    {
+      "second": 242,
+      "label": "two producers stopped: 0 blocks in 30 s",
+      "states": [
+        {
+          "node": "university",
+          "block": 469,
+          "hash": "0xd0dbce75a9f3dc820cb7137c29efde9db23ee5dbaf7feaa4413a7804ba08b893",
+          "peers": 0,
+          "waiting": 1,
+          "diploma": "unknown"
+        },
+        {
+          "node": "ministry",
+          "stopped": true
+        },
+        {
+          "node": "verifier",
+          "stopped": true
+        }
+      ]
+    },
+    {
+      "second": 258,
+      "label": "final state",
+      "states": [
+        {
+          "node": "university",
+          "block": 471,
+          "hash": "0xfee20ecfa1b5e2c3352f6c7d936647d200b1ab3053d902fec559a28781348fce",
+          "peers": 2,
+          "waiting": 0,
+          "diploma": "valid"
+        },
+        {
+          "node": "ministry",
+          "block": 471,
+          "hash": "0xfee20ecfa1b5e2c3352f6c7d936647d200b1ab3053d902fec559a28781348fce",
+          "peers": 2,
+          "waiting": 0,
+          "diploma": "valid"
+        },
+        {
+          "node": "verifier",
+          "block": 471,
+          "hash": "0xfee20ecfa1b5e2c3352f6c7d936647d200b1ab3053d902fec559a28781348fce",
+          "peers": 2,
+          "waiting": 0,
+          "diploma": "valid"
+        }
+      ]
+    }
+  ]
+}

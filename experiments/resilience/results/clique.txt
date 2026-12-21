@@ -1,0 +1,101 @@
+
+=== Before the tests
+[  1 s] all nodes agree again on block 427, after 1 s
+[  1 s] starting state
+        university  block 427 0xbb842a81  peers 2  waiting tx 0
+        ministry    block 427 0xbb842a81  peers 2  waiting tx 0
+        verifier    block 427 0xbb842a81  peers 2  waiting tx 0
+
+=== Test 1: stop and restart the Verifier
+[  1 s] $ ./net.sh stop clique verifier
+[  1 s] diploma sent to the university node, tx 0x69b3dea3
+[ 24 s] Verifier stopped, the others continue
+        university  block 431 0x9e034211  peers 1  waiting tx 0  diploma valid
+        ministry    block 431 0x9e034211  peers 1  waiting tx 0  diploma valid
+        verifier    stopped
+[ 24 s] $ ./net.sh start clique verifier
+[ 35 s] all nodes agree again on block 434, after 10 s
+[ 35 s] after the restart
+        university  block 434 0xb8132131  peers 2  waiting tx 0  diploma valid
+        ministry    block 434 0xb8132131  peers 2  waiting tx 0  diploma valid
+        verifier    block 434 0xb8132131  peers 2  waiting tx 0  diploma valid
+
+=== Test 2: unplug the Verifier, then plug it back
+[ 36 s] $ docker network disconnect diplomas-clique_chain clique-verifier
+[ 36 s] diploma sent to the university node, tx 0x85a7dcfe
+[ 64 s] Verifier unplugged
+        university  block 440 0xcfb3cb84  peers 2  waiting tx 0
+        ministry    block 440 0xcfb3cb84  peers 2  waiting tx 0
+        verifier    block 435 0x5d083e19  peers 2  waiting tx 0
+[ 64 s] diploma on the University node: valid
+[ 64 s] $ docker network connect --ip 172.30.2.13 diplomas-clique_chain clique-verifier
+[ 64 s] $ ./net.sh join clique
+[ 66 s] all nodes agree again on block 440, after 1 s
+[ 66 s] after reconnection
+        university  block 440 0xcfb3cb84  peers 2  waiting tx 0  diploma valid
+        ministry    block 440 0xcfb3cb84  peers 2  waiting tx 0  diploma valid
+        verifier    block 440 0xcfb3cb84  peers 2  waiting tx 0  diploma valid
+
+=== Test 3: partition, University alone against Ministry and Verifier
+[ 66 s] before the partition
+        university  block 440 0xcfb3cb84  peers 2  waiting tx 0
+        ministry    block 440 0xcfb3cb84  peers 2  waiting tx 0
+        verifier    block 440 0xcfb3cb84  peers 2  waiting tx 0
+[ 66 s] $ ./net.sh split clique university
+[ 67 s] diploma sent to the university node, tx 0xcf066b6b
+[112 s] during the partition
+        university  block 441 0x863a568d  peers 0  waiting tx 0  diploma valid
+        ministry    block 449 0x7dfcc90f  peers 1  waiting tx 0  diploma unknown
+        verifier    block 449 0x7dfcc90f  peers 1  waiting tx 0  diploma unknown
+[114 s] first different block: 441
+[114 s] diploma transaction on the University side: in a block
+[114 s] $ ./net.sh join clique
+[115 s] all nodes agree again on block 450, after 1 s
+[116 s] after reconnection
+        university  block 450 0x4d70c537  peers 2  waiting tx 1  diploma unknown
+        ministry    block 450 0x4d70c537  peers 2  waiting tx 1  diploma unknown
+        verifier    block 450 0x4d70c537  peers 2  waiting tx 1  diploma unknown
+[117 s] blocks replaced by the reorganisation: {"university":1,"ministry":0,"verifier":0}
+[125 s] diploma transaction finally in block 451
+        university  block 452 0xc9295c28  peers 2  waiting tx 0  diploma valid
+        ministry    block 452 0xc9295c28  peers 2  waiting tx 0  diploma valid
+        verifier    block 452 0xc9295c28  peers 2  waiting tx 0  diploma valid
+
+=== Test 4: stop block producers one after the other
+[165 s] all running: 8 blocks in 40 s
+[165 s] $ ./net.sh stop clique ministry
+[206 s] one producer stopped: 8 blocks in 40 s
+        university  block 468 0x1164640e  peers 1  waiting tx 0
+        ministry    stopped
+        verifier    block 468 0x1164640e  peers 1  waiting tx 0
+[206 s] $ ./net.sh stop clique verifier
+[212 s] diploma sent to the university node, tx 0x6ad8a4d3
+[242 s] two producers stopped: 0 blocks in 30 s
+        university  block 469 0xd0dbce75  peers 0  waiting tx 1  diploma unknown
+        ministry    stopped
+        verifier    stopped
+[242 s] $ ./net.sh start clique verifier
+[242 s] $ ./net.sh start clique ministry
+[257 s] the waiting diploma is confirmed 13 s after the restart
+[258 s] all nodes agree again on block 471, after 1 s
+[258 s] final state
+        university  block 471 0xfee20ecf  peers 2  waiting tx 0  diploma valid
+        ministry    block 471 0xfee20ecf  peers 2  waiting tx 0  diploma valid
+        verifier    block 471 0xfee20ecf  peers 2  waiting tx 0  diploma valid
+
+{
+ "restartResyncSeconds": 10,
+ "unplugResyncSeconds": 1,
+ "partitionResyncSeconds": 1,
+ "replacedBlocks": {
+  "university": 1,
+  "ministry": 0,
+  "verifier": 0
+ },
+ "diplomaMovedToAnotherBlock": true,
+ "blocksWithAllProducers": 8,
+ "blocksWithOneStopped": 8,
+ "blocksWithTwoStopped": 0,
+ "waitingDiplomaConfirmedSeconds": 13,
+ "producersResyncSeconds": 1
+}

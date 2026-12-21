@@ -1,0 +1,101 @@
+
+=== Before the tests
+[  1 s] all nodes agree again on block 256, after 1 s
+[  1 s] starting state
+        university  block 256 0xa6ef2161  peers 2  waiting tx 0
+        ministry    block 256 0xa6ef2161  peers 2  waiting tx 0
+        verifier    block 256 0xa6ef2161  peers 2  waiting tx 0
+
+=== Test 1: stop and restart the Verifier
+[  1 s] $ ./net.sh stop pow verifier
+[  1 s] diploma sent to the university node, tx 0x36acde48
+[ 31 s] Verifier stopped, the others continue
+        university  block 259 0xc32944f7  peers 1  waiting tx 0  diploma valid
+        ministry    block 259 0xc32944f7  peers 1  waiting tx 0  diploma valid
+        verifier    stopped
+[ 31 s] $ ./net.sh start pow verifier
+[ 42 s] all nodes agree again on block 261, after 10 s
+[ 42 s] after the restart
+        university  block 261 0xd12b1bac  peers 2  waiting tx 0  diploma valid
+        ministry    block 261 0xd12b1bac  peers 2  waiting tx 0  diploma valid
+        verifier    block 261 0xd12b1bac  peers 2  waiting tx 0  diploma valid
+
+=== Test 2: unplug the Verifier, then plug it back
+[ 42 s] $ docker network disconnect diplomas-pow_chain pow-verifier
+[ 42 s] diploma sent to the university node, tx 0x5866624c
+[ 88 s] Verifier unplugged
+        university  block 263 0x82c25068  peers 1  waiting tx 0
+        ministry    block 263 0x82c25068  peers 1  waiting tx 0
+        verifier    block 261 0xd12b1bac  peers 0  waiting tx 0
+[ 88 s] diploma on the University node: valid
+[ 88 s] $ docker network connect --ip 172.30.1.13 diplomas-pow_chain pow-verifier
+[ 88 s] $ ./net.sh join pow
+[107 s] all nodes agree again on block 264, after 17 s
+[107 s] after reconnection
+        university  block 264 0x56df63d3  peers 2  waiting tx 0  diploma valid
+        ministry    block 264 0x56df63d3  peers 2  waiting tx 0  diploma valid
+        verifier    block 264 0x56df63d3  peers 2  waiting tx 0  diploma valid
+
+=== Test 3: partition, University alone against Ministry and Verifier
+[107 s] before the partition
+        university  block 264 0x56df63d3  peers 2  waiting tx 0
+        ministry    block 264 0x56df63d3  peers 2  waiting tx 0
+        verifier    block 264 0x56df63d3  peers 2  waiting tx 0
+[107 s] $ ./net.sh split pow university
+[108 s] diploma sent to the university node, tx 0xe99e08bb
+[198 s] during the partition
+        university  block 275 0xe3029547  peers 0  waiting tx 0  diploma valid
+        ministry    block 266 0x291c76aa  peers 1  waiting tx 0  diploma unknown
+        verifier    block 266 0x291c76aa  peers 1  waiting tx 0  diploma unknown
+[199 s] first different block: 265
+[199 s] diploma transaction on the University side: in a block
+[199 s] $ ./net.sh join pow
+[201 s] all nodes agree again on block 275, after 1 s
+[201 s] after reconnection
+        university  block 275 0xe3029547  peers 2  waiting tx 0  diploma valid
+        ministry    block 275 0xe3029547  peers 2  waiting tx 0  diploma valid
+        verifier    block 275 0xe3029547  peers 2  waiting tx 0  diploma valid
+[203 s] blocks replaced by the reorganisation: {"university":0,"ministry":2,"verifier":2}
+[209 s] diploma transaction finally in block 265
+        university  block 275 0xe3029547  peers 2  waiting tx 0  diploma valid
+        ministry    block 275 0xe3029547  peers 2  waiting tx 0  diploma valid
+        verifier    block 275 0xe3029547  peers 2  waiting tx 0  diploma valid
+
+=== Test 4: stop block producers one after the other
+[269 s] all running: 13 blocks in 60 s
+[269 s] $ ./net.sh stop pow ministry
+[329 s] one producer stopped: 3 blocks in 60 s
+        university  block 291 0x37b4f483  peers 1  waiting tx 0
+        ministry    stopped
+        verifier    block 291 0x37b4f483  peers 1  waiting tx 0
+[329 s] $ ./net.sh stop pow university
+[335 s] diploma sent to the verifier node, tx 0xf4afa188
+[366 s] two producers stopped: 0 blocks in 30 s
+        university  stopped
+        ministry    stopped
+        verifier    block 291 0x37b4f483  peers 0  waiting tx 1  diploma unknown
+[366 s] $ ./net.sh start pow university
+[366 s] $ ./net.sh start pow ministry
+[382 s] the waiting diploma is confirmed 15 s after the restart
+[383 s] all nodes agree again on block 294, after 1 s
+[383 s] final state
+        university  block 294 0xf5ea537d  peers 2  waiting tx 0  diploma valid
+        ministry    block 294 0xf5ea537d  peers 2  waiting tx 0  diploma valid
+        verifier    block 294 0xf5ea537d  peers 2  waiting tx 0  diploma valid
+
+{
+ "restartResyncSeconds": 10,
+ "unplugResyncSeconds": 17,
+ "partitionResyncSeconds": 1,
+ "replacedBlocks": {
+  "university": 0,
+  "ministry": 2,
+  "verifier": 2
+ },
+ "diplomaMovedToAnotherBlock": false,
+ "blocksWithAllProducers": 13,
+ "blocksWithOneStopped": 3,
+ "blocksWithTwoStopped": 0,
+ "waitingDiplomaConfirmedSeconds": 15,
+ "producersResyncSeconds": 1
+}
