@@ -4,7 +4,7 @@ GL5 Blockchain project, INSAT, 2026/2027.
 
 A university issues diplomas by recording their SHA-256 hash (or the Merkle root of a whole class) in the `CertificateRegistry` smart contract. A recruiter checks a PDF through read only calls to the Verifier node. PDFs and personal data never go on chain.
 
-**Status:** both 3-node networks work. First consensus measurements are done. The contract is tested and deployed on both networks. The application issues, checks and revokes diplomas. Resilience tests and final measurements come next.
+**Status:** both 3-node networks work. The contract is tested and deployed on both networks. The application issues, checks and revokes diplomas. The measurements, resilience tests and threat analysis are complete.
 
 ## Team
 
@@ -28,6 +28,7 @@ Mohamed Amine Haouas, Kacem Mathlouthi, Oussema Kraiem, Mootez Souilem. See the 
 | Geth | 1.11.6, from the `ethereum/client-go:v1.11.6` image, nothing to install |
 | Node.js | tested with 26.8 |
 | Hardhat, Solidity | 2.x and 0.8.28, installed by `npm install` |
+| uv | only to draw the graphs again |
 | Bash and OpenSSL | included on macOS and Linux, use WSL on Windows |
 
 Geth 1.11.6 supports both Ethash (PoW, removed in 1.12) and Clique (PoA, removed in 1.14).
@@ -43,7 +44,7 @@ cd network
 ./net.sh down clique    # stop, the chain is kept
 ```
 
-`stop` and `start` act on one node, `console` opens a Geth console, `reset` deletes the chain. Run `./net.sh` alone for the full list.
+`stop` and `start` act on one node, `split` cuts one node off and `join` reconnects them, `console` opens a Geth console, `reset` deletes the chain. Run `./net.sh` alone for the full list.
 
 | | PoW | Clique |
 |---|---|---|
@@ -98,7 +99,7 @@ npm run diplomas        # creates the 12 fictional diplomas again
 
 ## Reproduce the measurements
 
-Requires Node.js (tested with 26.8). Consensus: see [experiments/consensus](experiments/consensus/README.md). Gas and resilience come in week 4.
+Consensus, gas and resilience: see [experiments](experiments/README.md) for the results, the commands and the graphs. The threat analysis is in [docs/stride.md](docs/stride.md).
 
 ## Git rules
 

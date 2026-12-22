@@ -28,6 +28,8 @@ One React application with two pages. It was checked on 25 December 2026 on both
 
 `batchId`, `diplomaHash`, `proof` (ordered list), `merkleRoot`, `contractAddress`, `chainId`. `app/samples/proofs` holds the 11 proofs of the fictional class issued on Clique.
 
+If the proofs of a class are lost, issue the same PDFs as a class again: the application finds the registered batch and makes the proofs again, without a transaction.
+
 ## Scenarios 1 to 6
 
 Use the files of `app/samples`. All six gave the expected result on PoW and on Clique.
@@ -41,4 +43,6 @@ Use the files of `app/samples`. All six gave the expected result on PoW and on C
 | 5. Diploma of a class | Issue diplomas 01 to 11 as a class, then check `diploma-01.pdf` with its proof | Valid |
 | 6. Modified proof | Check `diploma-02.pdf` with `modified-diploma-02.proof.json` | Unknown or invalid |
 
-Diplomas 01 to 12 are already registered on the computer that made these samples, so issuing them again there is refused. For a new live issue, use other PDF files.
+Scenarios 7 (stopped node) and 8 (partition) are in [experiments/resilience](../experiments/resilience/README.md).
+
+Diplomas 01 to 12 are already registered on the computer that made these samples, so a new issue there is refused. For a new live issue, use other PDF files.

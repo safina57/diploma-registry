@@ -66,4 +66,4 @@ Gas used, read in the receipts of the first check on each network.
 - These batches are the first of each contract. The next one cost 122,525 on both networks, because the batch counter was no longer zero.
 - The small gaps come from the data sent: a zero byte costs 4 gas, any other byte 16.
 
-The comparison for 10, 50 and 100 diplomas comes in week 4.
+Comparison for 10, 50 and 100 diplomas: [experiments/gas](../experiments/gas/README.md).
