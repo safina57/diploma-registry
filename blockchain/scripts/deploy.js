@@ -10,10 +10,18 @@ async function main() {
 
   // Test money for fees. PoW: from the mining rewards. Clique: the genesis funds the issuer.
   const funder = network.name === "pow" ? await account("university") : issuer;
+  const poor = [];
   for (const { address } of [admin, issuer]) {
-    if (address !== funder.address && (await university.getBalance(address)) < ethers.parseEther("1")) {
-      await (await funder.sendTransaction({ to: address, value: ethers.parseEther("2") })).wait();
-    }
+    if (address !== funder.address && (await university.getBalance(address)) < ethers.parseEther("1")) poor.push(address);
+  }
+  // On a new PoW chain, the University must first win a few blocks (2 ETH each).
+  const needed = ethers.parseEther(String(2 * poor.length + 1));
+  if (poor.length && (await university.getBalance(funder.address)) < needed) {
+    console.log("Waiting for the University to mine enough test money...");
+    while ((await university.getBalance(funder.address)) < needed) await new Promise((r) => setTimeout(r, 1000));
+  }
+  for (const address of poor) {
+    await (await funder.sendTransaction({ to: address, value: ethers.parseEther("2") })).wait();
   }
 
   const factory = await ethers.getContractFactory("CertificateRegistry", admin);

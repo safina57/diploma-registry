@@ -75,7 +75,7 @@ npm run check:clique    # issues, checks and revokes fictional diplomas on the n
 ```
 
 - `deployments/` holds the address of the contract on each network. Addresses belong to the computer that deployed: deploy again on a new computer or after `net.sh reset`.
-- `deploy` first sends test money to the `admin` and `issuer` accounts if they need it. On PoW, the University must have mined a few blocks.
+- `deploy` first sends test money to the `admin` and `issuer` accounts if they need it. On a new PoW network, it first waits until the University has mined a few blocks.
 - On its first use, Hardhat may ask to send usage data. Answer `n`, or set `HARDHAT_DISABLE_TELEMETRY_PROMPT=true`.
 - The compiler uses `evmVersion: "paris"`, because both networks stop at the London upgrade.
 - Results, gas figures and the Merkle convention: [docs/contract.md](docs/contract.md).
