@@ -127,7 +127,14 @@ export async function isIssuer(network: NetworkName, address: string): Promise<b
 /** Waits until the Verifier node has the transaction too, so a check right after finds it. */
 async function confirm(network: NetworkName, transaction: ContractTransactionResponse) {
   const receipt = await transaction.wait()
-  await provider(network, "verifier").waitForTransaction(transaction.hash, 1, 60_000)
+  try {
+    await provider(network, "verifier").waitForTransaction(transaction.hash, 1, 30_000)
+  } catch {
+    throw new Error(
+      `The University node has it in block ${receipt!.blockNumber}, but the Verifier node does not. ` +
+        `The nodes may be disconnected. Reconnect them with: ./net.sh join ${network}`
+    )
+  }
   return { block: receipt!.blockNumber, gas: Number(receipt!.gasUsed) }
 }
 
@@ -143,9 +150,12 @@ export async function issueOneByOne(network: NetworkName, wallet: Wallet, hashes
   return Promise.all(sent.map((transaction) => confirm(network, transaction)))
 }
 
+/** Registers a class. If it is already registered, returns its batch, so that lost proofs can be made again. */
 export async function issueClass(network: NetworkName, wallet: Wallet, root: string, label: string) {
+  const known = Number(await reader(network).batchIdOf(root))
+  if (known) return { gas: 0, batchId: known, known: true }
   const receipt = await confirm(network, await writer(network, wallet).issueBatch(root, label))
-  return { ...receipt, batchId: Number(await reader(network).batchIdOf(root)) }
+  return { gas: receipt.gas, batchId: Number(await reader(network).batchIdOf(root)), known: false }
 }
 
 export async function revoke(

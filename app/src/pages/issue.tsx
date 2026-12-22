@@ -16,7 +16,7 @@ import { buildBatch, fingerprint, type DiplomaProof } from "@/lib/proof"
 import { explain, issueClass, issueOneByOne, networks, type NetworkName } from "@/lib/registry"
 
 type Diploma = { name: string; hash: string }
-type Result = { gas: number; proofs?: DiplomaProof[] }
+type Result = { gas: number; known?: boolean; proofs?: DiplomaProof[] }
 
 function save(name: string, data: Blob) {
   const link = document.createElement("a")
@@ -56,10 +56,11 @@ export function IssueForm({ network, wallet }: { network: NetworkName; wallet: W
         setResult({ gas: receipts.reduce((sum, receipt) => sum + receipt.gas, 0) })
       } else {
         const { root, proofs } = buildBatch(hashes)
-        const { batchId, gas } = await issueClass(network, wallet, root, label.trim())
+        const { batchId, gas, known } = await issueClass(network, wallet, root, label.trim())
         const { address, chainId } = networks[network]
         setResult({
           gas,
+          known,
           proofs: hashes.map((diplomaHash, i) => ({
             batchId,
             diplomaHash,
@@ -138,7 +139,7 @@ export function IssueForm({ network, wallet }: { network: NetworkName; wallet: W
         {error && (
           <Alert variant="destructive">
             <AlertCircleIcon />
-            <AlertTitle>Nothing was confirmed</AlertTitle>
+            <AlertTitle>The issue is not confirmed</AlertTitle>
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
@@ -147,10 +148,14 @@ export function IssueForm({ network, wallet }: { network: NetworkName; wallet: W
       {result && (
         <div role="status" className="flex flex-col items-start gap-4 bg-primary p-6 text-primary-foreground">
           <h2 className="text-2xl font-semibold">
-            {count} issued{result.proofs && ` as batch ${result.proofs[0].batchId}`}
+            {result.known
+              ? `Already issued as batch ${result.proofs![0].batchId}`
+              : `${count} issued${result.proofs ? ` as batch ${result.proofs[0].batchId}` : ""}`}
           </h2>
           <p>
-            Gas used: {result.gas.toLocaleString("en-GB")}.
+            {result.known
+              ? "No transaction was sent. The proofs were made again from these PDFs."
+              : `Gas used: ${result.gas.toLocaleString("en-GB")}.`}
             {result.proofs &&
               " Give each graduate their PDF and proof file. Download the proofs now: the blockchain keeps only the root."}
           </p>
