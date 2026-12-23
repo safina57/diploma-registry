@@ -33,7 +33,7 @@ This is the standard tree of OpenZeppelin. The contract uses `MerkleProof`, and 
 
 ## Tests
 
-13 tests pass on the local Hardhat network: the 8 cases required by the subject and 5 for its other rules (revocation inside a batch, unauthorised revocation, invalid revocations, invalid or repeated batch, role management).
+13 tests pass on the local Hardhat network: 8 main cases and 5 for the other rules (revocation inside a batch, unauthorised revocation, invalid revocations, invalid or repeated batch, role management).
 
 As a check of the tests themselves, three faults were introduced in a copy of the contract: single leaf hash, issue without role control, double issue allowed. Each one made two tests fail.
 

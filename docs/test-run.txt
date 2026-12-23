@@ -1,7 +1,7 @@
 
 
   CertificateRegistry
-    The 8 required cases
+    Main cases
       ✔ 1. issues a diploma
       ✔ 2. rejects a second issue of the same diploma
       ✔ 3. rejects an issue by an unauthorised account
@@ -10,7 +10,7 @@
       ✔ 6. shows a revoked diploma as revoked
       ✔ 7. accepts the valid Merkle proof of every diploma of a class
       ✔ 8. rejects an incorrect Merkle proof
-    Other rules of the subject
+    Other rules
       ✔ revokes one diploma of a batch and keeps the others valid
       ✔ rejects a revocation by an unauthorised account
       ✔ rejects a revocation that is unknown, repeated or without a reason
@@ -18,7 +18,7 @@
       ✔ lets only the ADMIN manage issuers, and the ADMIN cannot issue
 
 
-  13 passing (135ms)
+  13 passing (136ms)
 
 ················································································································
 |  Solidity and Network Configuration                                                                          │

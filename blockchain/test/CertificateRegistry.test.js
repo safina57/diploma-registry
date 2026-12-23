@@ -23,7 +23,7 @@ describe("CertificateRegistry", () => {
       .to.be.revertedWithCustomError(registry, "AccessControlUnauthorizedAccount")
       .withArgs(account.address, ethers.id("ISSUER_ROLE"));
 
-  describe("The 8 required cases", () => {
+  describe("Main cases", () => {
     it("1. issues a diploma", async () => {
       await expect(registry.issueDiploma(diploma))
         .to.emit(registry, "DiplomaIssued")
@@ -84,7 +84,7 @@ describe("CertificateRegistry", () => {
     });
   });
 
-  describe("Other rules of the subject", () => {
+  describe("Other rules", () => {
     it("revokes one diploma of a batch and keeps the others valid", async () => {
       await registry.issueBatch(root, "Class");
       await expect(registry.revokeBatchDiploma(1, classHashes[3], proofs[3], Reason.IssuingError))
