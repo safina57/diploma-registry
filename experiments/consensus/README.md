@@ -1,6 +1,6 @@
 # Consensus measurements
 
-Final measurements, taken on 25 December 2026. Raw values are in `results/`. The first series of week 1 is in `results/week1-pow.json` and `results/week1-clique.json`.
+Final measurements, taken on 25 December 2026. Raw values are in `results/`. An earlier series is in `results/week1-pow.json` and `results/week1-clique.json`.
 
 | Measure (mean ± standard deviation) | PoW | Clique |
 |---|---|---|

@@ -4,8 +4,6 @@ GL5 Blockchain project, INSAT, 2026/2027.
 
 A university issues diplomas by recording their SHA-256 hash (or the Merkle root of a whole class) in the `CertificateRegistry` smart contract. A recruiter checks a PDF through read only calls to the Verifier node. PDFs and personal data never go on chain.
 
-**Status:** both 3-node networks work. The contract is tested and deployed on both networks. The application issues, checks and revokes diplomas. The measurements, resilience tests and threat analysis are complete.
-
 ## Team
 
 Mohamed Amine Haouas, Kacem Mathlouthi, Oussema Kraiem, Mootez Souilem.
@@ -111,4 +109,4 @@ Consensus, gas and resilience: see [experiments](experiments/README.md) for the 
 
 ## Demo video
 
-The 8 validation scenarios in under 5 minutes: [demo.mp4](https://github.com/safina57/diploma-registry/releases/download/final/demo.mp4).
+The 8 scenarios: [demo.mp4](https://github.com/safina57/diploma-registry/releases/download/final/demo.mp4).
