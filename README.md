@@ -8,7 +8,7 @@ A university issues diplomas by recording their SHA-256 hash (or the Merkle root
 
 ## Team
 
-Mohamed Amine Haouas, Kacem Mathlouthi, Oussema Kraiem, Mootez Souilem. See the [work split](docs/work-split.md).
+Mohamed Amine Haouas, Kacem Mathlouthi, Oussema Kraiem, Mootez Souilem.
 
 ## Structure
 
@@ -18,7 +18,7 @@ Mohamed Amine Haouas, Kacem Mathlouthi, Oussema Kraiem, Mootez Souilem. See the 
 | `blockchain` | Hardhat project: contract, tests, deployment scripts |
 | `app` | Web application: verification page, University page, fictional diplomas |
 | `experiments` | Scripts, raw data and graphs (consensus, gas, resilience) |
-| `docs` | Work split, bibliography, captures, contract, application, STRIDE |
+| `docs` | [Feasibility report](docs/report.pdf), bibliography, captures, contract, application, STRIDE |
 
 ## Prerequisites and versions
 
@@ -109,9 +109,6 @@ npm run diplomas        # creates the 12 fictional diplomas again
 
 Consensus, gas and resilience: see [experiments](experiments/README.md) for the results, the commands and the graphs. The threat analysis is in [docs/stride.md](docs/stride.md).
 
-## Git rules
+## Demo video
 
-1. Everyone commits their own work from their own account.
-2. One branch per task, merged through a pull request reviewed by another member. Do not squash, so authorship is kept.
-3. Work done together uses a `Co-authored-by: Name <email>` line.
-4. At the end of each week: `git tag semaine-N && git push origin semaine-N`, then `final`.
+The 8 validation scenarios in under 5 minutes: [demo.mp4](https://github.com/safina57/diploma-registry/releases/download/final/demo.mp4).
