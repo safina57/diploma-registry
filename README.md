@@ -18,7 +18,7 @@ Mohamed Amine Haouas, Kacem Mathlouthi, Oussema Kraiem, Mootez Souilem. See the 
 | `blockchain` | Hardhat project: contract, tests, deployment scripts |
 | `app` | Web application: verification page, University page, fictional diplomas |
 | `experiments` | Scripts, raw data and graphs (consensus, gas, resilience) |
-| `docs` | Work split, bibliography, captures, STRIDE |
+| `docs` | Work split, bibliography, captures, contract, application, STRIDE |
 
 ## Prerequisites and versions
 
@@ -78,6 +78,14 @@ npm run check:clique    # issues, checks and revokes fictional diplomas on the n
 - `deploy` first sends test money to the `admin` and `issuer` accounts if they need it. On a new PoW network, it first waits until the University has mined a few blocks.
 - On its first use, Hardhat may ask to send usage data. Answer `n`, or set `HARDHAT_DISABLE_TELEMETRY_PROMPT=true`.
 - The compiler uses `evmVersion: "paris"`, because both networks stop at the London upgrade.
+- Issue and check real PDF files from the terminal, without the application (`verify` reads the Verifier node and needs no account):
+
+  ```sh
+  npm run issue:clique -- diploma.pdf                       # one by one
+  npm run issue:clique -- --class "GL5 2027" class/*.pdf    # as a class, writes the proof files
+  npm run verify:clique -- diploma.pdf [diploma.proof.json]
+  ```
+- `scripts/merkle.js` builds the Merkle tree and the proofs.
 - Results, gas figures and the Merkle convention: [docs/contract.md](docs/contract.md).
 
 ## Run the applications

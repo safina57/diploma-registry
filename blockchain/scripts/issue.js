@@ -1,0 +1,54 @@
+// Issues real PDF files from the terminal, like the University page of the application.
+// One by one: npm run issue:clique -- one.pdf two.pdf
+// As a class: npm run issue:clique -- --class "GL5 2027" *.pdf   (writes one .proof.json next to each PDF)
+const { readFileSync, writeFileSync } = require("node:fs");
+const path = require("node:path");
+const { ethers } = require("hardhat");
+const { verifier, account, deploymentFile } = require("./network");
+const { fingerprint, buildBatch } = require("./merkle");
+
+async function main() {
+  const args = process.argv.slice(2);
+  const label = args[0] === "--class" ? args.splice(0, 2)[1] : null;
+  if (!args.length || label === undefined || label === "") throw new Error('Usage: [--class "class name"] file.pdf ...');
+  const files = args.map((file) => path.resolve(process.env.INIT_CWD ?? ".", file));
+  const hashes = files.map((file) => {
+    const bytes = readFileSync(file);
+    if (bytes.subarray(0, 5).toString() !== "%PDF-") throw new Error(`Not a PDF: ${file}`);
+    return fingerprint(bytes);
+  });
+
+  const { address, chainId } = JSON.parse(readFileSync(deploymentFile, "utf8"));
+  const registry = await ethers.getContractAt("CertificateRegistry", address, await account("issuer"));
+  const send = async (transaction) => {
+    const receipt = await (await transaction).wait();
+    await verifier.waitForTransaction(receipt.hash, 1, 60_000);
+    return `block ${receipt.blockNumber}, gas ${receipt.gasUsed}`;
+  };
+
+  if (label === null) {
+    // Test every diploma first, so that one refusal does not leave the list half issued.
+    if (new Set(hashes).size !== hashes.length) throw new Error("The same diploma appears twice");
+    for (const hash of hashes) await registry.issueDiploma.staticCall(hash);
+    for (const [i, hash] of hashes.entries()) {
+      console.log(`${path.basename(files[i])}: ${await send(registry.issueDiploma(hash))}`);
+    }
+    return;
+  }
+
+  const { root, proofs } = buildBatch(hashes);
+  console.log(`${label}, ${files.length} diplomas: ${await send(registry.issueBatch(root, label))}`);
+  const batchId = Number(await registry.connect(verifier).batchIdOf(root));
+  files.forEach((file, i) => {
+    const proof = { batchId, diplomaHash: hashes[i], proof: proofs[i], merkleRoot: root, contractAddress: address, chainId };
+    writeFileSync(file.replace(/(\.pdf)?$/i, ".proof.json"), JSON.stringify(proof, null, 2) + "\n");
+  });
+  console.log(`Batch ${batchId}, one proof file written next to each PDF`);
+}
+
+main().catch(async (error) => {
+  const { interface: contract } = await ethers.getContractFactory("CertificateRegistry");
+  const refused = error.data && contract.parseError(error.data);
+  console.error(refused ? `Refused by the contract: ${refused.name} ${refused.args}` : (error.shortMessage ?? error.message));
+  process.exitCode = 1;
+});
