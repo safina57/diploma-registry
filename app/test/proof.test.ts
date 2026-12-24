@@ -11,7 +11,10 @@ const texts = Array.from({ length: 12 }, (_, i) => `Fictional diploma ${i}`)
 
 test("same fingerprints, root and proofs as the contract scripts", async () => {
   const hashes = await Promise.all(texts.map((text) => fingerprint(new Blob([text]))))
-  assert.deepEqual(hashes, texts.map((text) => reference.fingerprint(text)))
+  assert.deepEqual(
+    hashes,
+    texts.map((text) => reference.fingerprint(text))
+  )
   assert.deepEqual(buildBatch(hashes), reference.buildBatch(hashes))
 })
 

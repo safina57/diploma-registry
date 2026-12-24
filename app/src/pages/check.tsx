@@ -52,8 +52,8 @@ export function CheckPage({ network }: { network: NetworkName }) {
         <div className="flex max-w-lg flex-col gap-3">
           <h1 className="text-4xl font-semibold text-balance">Is this diploma real?</h1>
           <p className="text-muted-foreground">
-            Your computer calculates the fingerprint of the PDF and compares it with the register on your own node.
-            The PDF is not sent anywhere. You need no account and pay nothing.
+            Your computer calculates the fingerprint of the PDF and compares it with the register on your own node. The
+            PDF is not sent anywhere. You need no account and pay nothing.
           </p>
         </div>
         <FieldGroup className="max-w-lg">

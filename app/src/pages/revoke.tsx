@@ -79,7 +79,12 @@ export function RevokeForm({ network, wallet }: { network: NetworkName; wallet: 
           ))}
         </ToggleGroup>
       </Field>
-      <Button size="lg" className="w-fit px-5" disabled={!pdf.length || !reason || busy} onClick={() => setAsking(true)}>
+      <Button
+        size="lg"
+        className="w-fit px-5"
+        disabled={!pdf.length || !reason || busy}
+        onClick={() => setAsking(true)}
+      >
         {busy && <Spinner data-icon="inline-start" />}
         {busy ? "Waiting for the block" : "Revoke diploma"}
       </Button>

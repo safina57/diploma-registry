@@ -45,8 +45,7 @@ function provider(network: NetworkName, node: "university" | "verifier") {
 }
 
 /** Read only access through the Verifier node: every call is an eth_call. */
-const reader = (network: NetworkName) =>
-  new Contract(networks[network].address, abi, provider(network, "verifier"))
+const reader = (network: NetworkName) => new Contract(networks[network].address, abi, provider(network, "verifier"))
 /** Write access through the University node. */
 const writer = (network: NetworkName, wallet: Wallet) =>
   new Contract(networks[network].address, abi, wallet.connect(provider(network, "university")))
@@ -84,9 +83,7 @@ export async function verify(network: NetworkName, hash: string, proof?: Diploma
   const status =
     statuses[
       Number(
-        proof
-          ? await registry.verifyBatchDiploma(proof.batchId, hash, proof.proof)
-          : await registry.verifyDiploma(hash)
+        proof ? await registry.verifyBatchDiploma(proof.batchId, hash, proof.proof) : await registry.verifyDiploma(hash)
       )
     ]
   if (status === "unknown")
@@ -180,7 +177,8 @@ export function explain(error: unknown, network: NetworkName): string {
     const messages: Record<string, string> = {
       AccessControlUnauthorizedAccount: "The contract refused: this account does not have the ISSUER role.",
       AlreadyRegistered: "The contract refused: this diploma or class is already registered.",
-      UnknownDiploma: "The contract refused: this diploma is unknown. If it was issued with a class, add its proof file.",
+      UnknownDiploma:
+        "The contract refused: this diploma is unknown. If it was issued with a class, add its proof file.",
       AlreadyRevoked: "The contract refused: this diploma is already revoked.",
       ReasonRequired: "Choose a reason for the revocation.",
     }
