@@ -25,6 +25,8 @@ async function main() {
     status = sameRoot ? await registry.verifyBatchDiploma(batchId, hash, proof) : 0;
   } else {
     status = await registry.verifyDiploma(hash);
+    // Revocations are saved by fingerprint, so a cancelled diploma of a class is recognised without its proof file.
+    if (status === 0n && (await registry.diplomas(hash)).revokedAt) status = 2n;
   }
   console.log(`${path.basename(pdf)}: ${STATUS[status]}\nFingerprint ${hash}`);
 }

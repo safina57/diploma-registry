@@ -86,6 +86,16 @@ export async function verify(network: NetworkName, hash: string, proof?: Diploma
         proof ? await registry.verifyBatchDiploma(proof.batchId, hash, proof.proof) : await registry.verifyDiploma(hash)
       )
     ]
+  const record = await registry.diplomas(hash)
+  // Revocations are saved by fingerprint, so a cancelled diploma of a class is recognised without its proof file.
+  if (status === "unknown" && !proof && record.revokedAt)
+    return {
+      status: "revoked",
+      hash,
+      message: "The University issued this diploma with a class, then cancelled it.",
+      revokedAt: toDate(record.revokedAt),
+      reason: reasons[Number(record.reason)],
+    }
   if (status === "unknown")
     return unknown(
       proof
@@ -93,7 +103,6 @@ export async function verify(network: NetworkName, hash: string, proof?: Diploma
         : "No diploma matches this PDF. If it was issued with a class, add its proof file."
     )
 
-  const record = await registry.diplomas(hash)
   const verdict: Verdict = {
     status,
     hash,

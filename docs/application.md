@@ -28,6 +28,8 @@ One React application with two pages. It was checked on 25 December 2026 on both
 
 `batchId`, `diplomaHash`, `proof` (ordered list), `merkleRoot`, `contractAddress`, `chainId`. `app/samples/proofs` holds the 11 proofs of the fictional class issued on Clique.
 
+A cancelled diploma of a class shows as revoked even when its proof file is missing, because the contract saves revocations by fingerprint.
+
 If the proofs of a class are lost, issue the same PDFs as a class again: the application finds the registered batch and makes the proofs again, without a transaction.
 
 ## Scenarios 1 to 6
