@@ -1,7 +1,7 @@
 import type { Wallet } from "ethers"
 import { strToU8, zipSync } from "fflate"
-import { AlertCircleIcon, DownloadIcon } from "lucide-react"
-import { useState } from "react"
+import { AlertCircleIcon, DownloadIcon, XIcon } from "lucide-react"
+import { useRef, useState } from "react"
 
 import { FileField } from "@/components/file-field"
 import { Seal } from "@/components/seal"
@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import { buildBatch, fingerprint, type DiplomaProof } from "@/lib/proof"
+import { buildBatch, fingerprint, isPdf, proofNames, type DiplomaProof } from "@/lib/proof"
 import { explain, issueClass, issueOneByOne, networks, type NetworkName } from "@/lib/registry"
 
 type Diploma = { name: string; hash: string }
@@ -25,7 +25,6 @@ function save(name: string, data: Blob) {
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 }
-const proofName = (diploma: Diploma) => diploma.name.replace(/\.pdf$/i, "") + ".proof.json"
 const proofText = (proof: DiplomaProof) => JSON.stringify(proof, null, 2) + "\n"
 
 export function IssueForm({ network, wallet }: { network: NetworkName; wallet: Wallet }) {
@@ -35,13 +34,32 @@ export function IssueForm({ network, wallet }: { network: NetworkName; wallet: W
   const [label, setLabel] = useState("")
   const [result, setResult] = useState<Result>()
   const [error, setError] = useState("")
+  const [refused, setRefused] = useState("")
   const [busy, setBusy] = useState(false)
+  const lastChoice = useRef(0)
 
   async function choose(next: File[]) {
+    const choice = ++lastChoice.current
     setFiles(next)
+    setDiplomas([])
     setResult(undefined)
     setError("")
-    setDiplomas(await Promise.all(next.map(async (file) => ({ name: file.name, hash: await fingerprint(file) }))))
+    setRefused("")
+    const hashes = await Promise.all(
+      next.map(async (file) => {
+        try {
+          return (await isPdf(file)) && (await fingerprint(file))
+        } catch {
+          return false // the file was moved or deleted after it was chosen
+        }
+      })
+    )
+    // Large files take time to read: ignore the answer if the list has changed since.
+    if (choice !== lastChoice.current) return
+    setFiles(next.filter((_, i) => hashes[i]))
+    setDiplomas(next.flatMap(({ name }, i) => (hashes[i] ? { name, hash: hashes[i] } : [])))
+    const names = next.filter((_, i) => !hashes[i]).map((file) => file.name)
+    if (names.length) setRefused(`Left out, not a readable PDF: ${names.join(", ")}`)
   }
 
   async function issue(event: React.FormEvent) {
@@ -52,7 +70,7 @@ export function IssueForm({ network, wallet }: { network: NetworkName; wallet: W
       const hashes = diplomas.map((diploma) => diploma.hash)
       if (new Set(hashes).size !== hashes.length) throw new Error("The same PDF is in the list twice. Remove one.")
       if (mode === "single") {
-        const receipts = await issueOneByOne(network, wallet, hashes)
+        const receipts = await issueOneByOne(network, wallet, diplomas)
         setResult({ gas: receipts.reduce((sum, receipt) => sum + receipt.gas, 0) })
       } else {
         const { root, proofs } = buildBatch(hashes)
@@ -77,8 +95,9 @@ export function IssueForm({ network, wallet }: { network: NetworkName; wallet: W
     setBusy(false)
   }
 
+  const names = proofNames(diplomas.map((diploma) => diploma.name))
   function downloadAll(proofs: DiplomaProof[]) {
-    const entries = proofs.map((proof, i) => [proofName(diplomas[i]), strToU8(proofText(proof))])
+    const entries = proofs.map((proof, i) => [names[i], strToU8(proofText(proof))])
     save(`proofs-batch-${proofs[0].batchId}.zip`, new Blob([zipSync(Object.fromEntries(entries))]))
   }
 
@@ -86,7 +105,15 @@ export function IssueForm({ network, wallet }: { network: NetworkName; wallet: W
   return (
     <form onSubmit={issue} className="flex flex-col gap-8">
       <FieldGroup className="max-w-lg">
-        <FileField label="Diplomas" kind="PDF" multiple files={files} onChange={choose} />
+        <FileField
+          label="Diplomas"
+          kind="PDF"
+          multiple
+          disabled={busy}
+          error={refused}
+          files={files}
+          onChange={choose}
+        />
         <Field>
           <FieldTitle>How to issue them</FieldTitle>
           <ToggleGroup
@@ -181,11 +208,12 @@ export function IssueForm({ network, wallet }: { network: NetworkName; wallet: W
               <TableHead>File</TableHead>
               <TableHead>SHA-256 fingerprint</TableHead>
               {result?.proofs && <TableHead>Proof</TableHead>}
+              {!result && <TableHead className="sr-only">Remove</TableHead>}
             </TableRow>
           </TableHeader>
           <TableBody>
             {diplomas.map((diploma, i) => (
-              <TableRow key={i}>
+              <TableRow key={`${diploma.hash}-${i}`}>
                 <TableCell>
                   <Seal hash={diploma.hash} className="size-10 text-primary" />
                 </TableCell>
@@ -200,9 +228,23 @@ export function IssueForm({ network, wallet }: { network: NetworkName; wallet: W
                       variant="outline"
                       size="icon"
                       aria-label={`Download the proof of ${diploma.name}`}
-                      onClick={() => save(proofName(diploma), new Blob([proofText(result.proofs![i])]))}
+                      onClick={() => save(names[i], new Blob([proofText(result.proofs![i])]))}
                     >
                       <DownloadIcon />
+                    </Button>
+                  </TableCell>
+                )}
+                {!result && (
+                  <TableCell>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Remove ${diploma.name}`}
+                      disabled={busy}
+                      onClick={() => choose(files.filter((_, j) => j !== i))}
+                    >
+                      <XIcon />
                     </Button>
                   </TableCell>
                 )}

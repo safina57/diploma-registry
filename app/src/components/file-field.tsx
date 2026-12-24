@@ -18,21 +18,24 @@ type Props = {
   description?: string
   kind: "PDF" | "JSON" | "keystore"
   multiple?: boolean
+  disabled?: boolean
+  error?: string
   files: File[]
   onChange: (files: File[]) => void
 }
 
 const accept = { PDF: [".pdf", "application/pdf"], JSON: [".json", "application/json"], keystore: undefined }
 
-export function FileField({ label, description, kind, multiple, files, onChange }: Props) {
+export function FileField({ label, description, kind, multiple, disabled, error, files, onChange }: Props) {
   const [rejected, setRejected] = useState(false)
   return (
-    <Field data-invalid={rejected || undefined}>
+    <Field data-invalid={rejected || !!error || undefined}>
       <FieldTitle>{label}</FieldTitle>
       <FileInput
         aria-label={label}
         accept={accept[kind]}
         multiple={multiple}
+        disabled={disabled}
         value={files}
         onValueChange={(next) => {
           setRejected(false)
@@ -66,6 +69,7 @@ export function FileField({ label, description, kind, multiple, files, onChange 
         )}
       </FileInput>
       {description && <FieldDescription>{description}</FieldDescription>}
+      {error && <FieldError>{error}</FieldError>}
       {rejected && <FieldError>{kind === "PDF" ? "Only PDF files are accepted." : "Choose a .json file."}</FieldError>}
     </Field>
   )

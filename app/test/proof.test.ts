@@ -4,7 +4,7 @@ import assert from "node:assert/strict"
 import { createRequire } from "node:module"
 import { test } from "node:test"
 
-import { buildBatch, fingerprint, parseProof } from "../src/lib/proof.ts"
+import { buildBatch, fingerprint, isPdf, parseProof, proofNames } from "../src/lib/proof.ts"
 
 const reference = createRequire(import.meta.url)("../../blockchain/scripts/merkle.js")
 const texts = Array.from({ length: 12 }, (_, i) => `Fictional diploma ${i}`)
@@ -16,6 +16,20 @@ test("same fingerprints, root and proofs as the contract scripts", async () => {
     texts.map((text) => reference.fingerprint(text))
   )
   assert.deepEqual(buildBatch(hashes), reference.buildBatch(hashes))
+})
+
+test("a PDF is recognised by its content", async () => {
+  assert.equal(await isPdf(new Blob(["%PDF-1.7 ..."])), true)
+  for (const text of ["PK renamed document", "%PDF", ""]) assert.equal(await isPdf(new Blob([text])), false)
+})
+
+test("PDFs with the same name get different proof files", () => {
+  assert.deepEqual(proofNames(["Ali.pdf", "ali.PDF", "Ali (2).pdf", "Sana.pdf"]), [
+    "Ali.proof.json",
+    "ali (2).proof.json",
+    "Ali (2) (2).proof.json",
+    "Sana.proof.json",
+  ])
 })
 
 test("a proof file must be complete and well formed", () => {

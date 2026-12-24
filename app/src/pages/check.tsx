@@ -57,11 +57,12 @@ export function CheckPage({ network }: { network: NetworkName }) {
           </p>
         </div>
         <FieldGroup className="max-w-lg">
-          <FileField label="Diploma" kind="PDF" files={pdf} onChange={change(setPdf)} />
+          <FileField label="Diploma" kind="PDF" disabled={busy} files={pdf} onChange={change(setPdf)} />
           <FileField
             label="Proof file (only for a diploma issued with a class)"
             description="A .json file that the graduate received with the diploma."
             kind="JSON"
+            disabled={busy}
             files={proof}
             onChange={change(setProof)}
           />

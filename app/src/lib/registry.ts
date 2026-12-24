@@ -137,13 +137,24 @@ async function confirm(network: NetworkName, transaction: ContractTransactionRes
 
 export type Receipt = Awaited<ReturnType<typeof confirm>>
 
-export async function issueOneByOne(network: NetworkName, wallet: Wallet, hashes: string[]): Promise<Receipt[]> {
+export async function issueOneByOne(
+  network: NetworkName,
+  wallet: Wallet,
+  diplomas: { name: string; hash: string }[]
+): Promise<Receipt[]> {
   const registry = writer(network, wallet)
   // Test every diploma first, so that one refusal does not leave the list half issued.
-  for (const hash of hashes) await registry.issueDiploma.staticCall(hash)
+  for (const { name, hash } of diplomas) {
+    try {
+      await registry.issueDiploma.staticCall(hash)
+    } catch (cause) {
+      if (!isError(cause, "CALL_EXCEPTION")) throw cause
+      throw new Error(`${name}: ${explain(cause, network)} Nothing was issued.`, { cause })
+    }
+  }
   let nonce = await provider(network, "university").getTransactionCount(wallet.address, "pending")
   const sent: ContractTransactionResponse[] = []
-  for (const hash of hashes) sent.push(await registry.issueDiploma(hash, { nonce: nonce++ }))
+  for (const { hash } of diplomas) sent.push(await registry.issueDiploma(hash, { nonce: nonce++ }))
   return Promise.all(sent.map((transaction) => confirm(network, transaction)))
 }
 

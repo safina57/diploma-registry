@@ -54,11 +54,12 @@ export function RevokeForm({ network, wallet }: { network: NetworkName; wallet: 
 
   return (
     <FieldGroup className="max-w-lg">
-      <FileField label="Diploma" kind="PDF" files={pdf} onChange={change(setPdf)} />
+      <FileField label="Diploma" kind="PDF" disabled={busy} files={pdf} onChange={change(setPdf)} />
       <FileField
         label="Proof file (only for a diploma issued with a class)"
         description="The other diplomas of the class stay valid."
         kind="JSON"
+        disabled={busy}
         files={proof}
         onChange={change(setProof)}
       />
@@ -68,6 +69,7 @@ export function RevokeForm({ network, wallet }: { network: NetworkName; wallet: 
           aria-label="Reason"
           variant="outline"
           deselectable={false}
+          disabled={busy}
           value={reason ? [reason] : []}
           onValueChange={([value]) => setReason(value)}
           className="flex-wrap"

@@ -16,6 +16,11 @@ export async function fingerprint(file: Blob): Promise<string> {
   return sha256(new Uint8Array(await file.arrayBuffer()))
 }
 
+/** A PDF starts with "%PDF-". The name of a file proves nothing about its content. */
+export async function isPdf(file: Blob): Promise<boolean> {
+  return (await file.slice(0, 5).text()) === "%PDF-"
+}
+
 /**
  * Merkle tree of a class. Same convention as CertificateRegistry.sol and blockchain/scripts/merkle.js:
  * leaf = keccak256(keccak256(abi.encode(hash))), and each pair is sorted before hashing.
@@ -26,6 +31,21 @@ export function buildBatch(hashes: string[]) {
     ["bytes32"]
   )
   return { root: tree.root, proofs: hashes.map((_, i) => tree.getProof(i)) }
+}
+
+/**
+ * Name of the proof file of each PDF. PDFs from different folders can have the same name: each still gets its own
+ * proof file, otherwise one would replace the other in the ZIP.
+ */
+export function proofNames(pdfNames: string[]): string[] {
+  const used = new Set<string>()
+  return pdfNames.map((pdfName) => {
+    const base = pdfName.replace(/\.pdf$/i, "")
+    let name = base
+    for (let copy = 2; used.has(name.toLowerCase()); copy++) name = `${base} (${copy})`
+    used.add(name.toLowerCase())
+    return `${name}.proof.json`
+  })
 }
 
 /** Reads a proof file and refuses anything that does not have the expected form. */

@@ -29,7 +29,12 @@ async function main() {
   if (label === null) {
     // Test every diploma first, so that one refusal does not leave the list half issued.
     if (new Set(hashes).size !== hashes.length) throw new Error("The same diploma appears twice");
-    for (const hash of hashes) await registry.issueDiploma.staticCall(hash);
+    for (const [i, hash] of hashes.entries()) {
+      await registry.issueDiploma.staticCall(hash).catch((error) => {
+        error.file = path.basename(files[i]);
+        throw error;
+      });
+    }
     for (const [i, hash] of hashes.entries()) {
       console.log(`${path.basename(files[i])}: ${await send(registry.issueDiploma(hash))}`);
     }
@@ -49,6 +54,7 @@ async function main() {
 main().catch(async (error) => {
   const { interface: contract } = await ethers.getContractFactory("CertificateRegistry");
   const refused = error.data && contract.parseError(error.data);
-  console.error(refused ? `Refused by the contract: ${refused.name} ${refused.args}` : (error.shortMessage ?? error.message));
+  const file = error.file ? `${error.file}: ` : "";
+  console.error(refused ? `${file}Refused by the contract: ${refused.name} ${refused.args}` : (error.shortMessage ?? error.message));
   process.exitCode = 1;
 });
