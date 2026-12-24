@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react"
+import { Suspense, lazy, useEffect, useState } from "react"
 import { cn } from "cn"
 
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { networkLabels, networks, type NetworkName } from "@/lib/registry"
 import { CheckPage } from "@/pages/check"
-import { UniversityPage } from "@/pages/university"
+
+// Loaded when it is opened: a recruiter does not download the code that issues and signs.
+const UniversityPage = lazy(async () => ({ default: (await import("@/pages/university")).UniversityPage }))
 
 const names = Object.keys(networks) as NetworkName[]
 const pages = { check: "Check a diploma", university: "University" }
@@ -60,7 +62,9 @@ export function App() {
           ))}
         </ToggleGroup>
       </header>
-      <Page key={`${page}-${network}`} network={network} />
+      <Suspense fallback={<main className="flex-1" />}>
+        <Page key={`${page}-${network}`} network={network} />
+      </Suspense>
     </div>
   )
 }

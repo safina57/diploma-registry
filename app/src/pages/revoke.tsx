@@ -18,8 +18,9 @@ import { Button } from "@/components/ui/button"
 import { Field, FieldGroup, FieldTitle } from "@/components/ui/field"
 import { Spinner } from "@/components/ui/spinner"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { revoke } from "@/lib/issuer"
 import { fingerprint, parseProof } from "@/lib/proof"
-import { explain, reasons, revoke, type NetworkName } from "@/lib/registry"
+import { explain, reasons, type NetworkName } from "@/lib/registry"
 
 export function RevokeForm({ network, wallet }: { network: NetworkName; wallet: Wallet }) {
   const [pdf, setPdf] = useState<File[]>([])

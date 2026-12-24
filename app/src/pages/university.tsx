@@ -9,7 +9,8 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { explain, isIssuer, unlock, type NetworkName } from "@/lib/registry"
+import { isIssuer, unlock } from "@/lib/issuer"
+import { explain, type NetworkName } from "@/lib/registry"
 import { IssueForm } from "@/pages/issue"
 import { RevokeForm } from "@/pages/revoke"
 

@@ -4,7 +4,8 @@ import assert from "node:assert/strict"
 import { createRequire } from "node:module"
 import { test } from "node:test"
 
-import { buildBatch, fingerprint, isPdf, parseProof, proofNames } from "../src/lib/proof.ts"
+import { buildBatch } from "../src/lib/merkle.ts"
+import { fingerprint, isPdf, parseProof, proofNames } from "../src/lib/proof.ts"
 
 const reference = createRequire(import.meta.url)("../../blockchain/scripts/merkle.js")
 const texts = Array.from({ length: 12 }, (_, i) => `Fictional diploma ${i}`)

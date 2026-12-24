@@ -1,4 +1,4 @@
-import { Contract, JsonRpcProvider, Wallet, isError, type ContractTransactionResponse } from "ethers"
+import { Contract, JsonRpcProvider, isError } from "ethers"
 
 import clique from "../../../blockchain/deployments/clique.json"
 import pow from "../../../blockchain/deployments/pow.json"
@@ -12,7 +12,7 @@ export const networkLabels: Record<NetworkName, string> = { clique: "Clique", po
 
 export const reasons = ["None", "Issuing error", "Fraud", "Withdrawn", "Other"]
 
-const abi = [
+export const abi = [
   "function ISSUER_ROLE() view returns (bytes32)",
   "function hasRole(bytes32 role, address account) view returns (bool)",
   "function verifyDiploma(bytes32 diplomaHash) view returns (uint8)",
@@ -33,7 +33,7 @@ const abi = [
 ]
 
 const providers = new Map<string, JsonRpcProvider>()
-function provider(network: NetworkName, node: "university" | "verifier") {
+export function provider(network: NetworkName, node: "university" | "verifier") {
   const url = `${location.origin}/rpc/${network}/${node}`
   if (!providers.has(url)) {
     providers.set(
@@ -45,10 +45,8 @@ function provider(network: NetworkName, node: "university" | "verifier") {
 }
 
 /** Read only access through the Verifier node: every call is an eth_call. */
-const reader = (network: NetworkName) => new Contract(networks[network].address, abi, provider(network, "verifier"))
-/** Write access through the University node. */
-const writer = (network: NetworkName, wallet: Wallet) =>
-  new Contract(networks[network].address, abi, wallet.connect(provider(network, "university")))
+export const reader = (network: NetworkName) =>
+  new Contract(networks[network].address, abi, provider(network, "verifier"))
 
 export type Status = "valid" | "revoked" | "unknown"
 export type Verdict = {
@@ -118,77 +116,6 @@ export async function verify(network: NetworkName, hash: string, proof?: Diploma
     revokedAt: toDate(record.revokedAt),
     reason: reasons[Number(record.reason)],
   }
-}
-
-/** Opens a keystore file. The key stays in this browser tab and signs there. */
-export async function unlock(keystore: string, password: string): Promise<Wallet> {
-  return (await Wallet.fromEncryptedJson(keystore, password)) as Wallet
-}
-
-export async function isIssuer(network: NetworkName, address: string): Promise<boolean> {
-  const registry = reader(network)
-  return registry.hasRole(await registry.ISSUER_ROLE(), address)
-}
-
-/** Waits until the Verifier node has the transaction too, so a check right after finds it. */
-async function confirm(network: NetworkName, transaction: ContractTransactionResponse) {
-  const receipt = await transaction.wait()
-  try {
-    await provider(network, "verifier").waitForTransaction(transaction.hash, 1, 30_000)
-  } catch {
-    throw new Error(
-      `The University node has it in block ${receipt!.blockNumber}, but the Verifier node does not. ` +
-        `The nodes may be disconnected. Reconnect them with: ./net.sh join ${network}`
-    )
-  }
-  return { block: receipt!.blockNumber, gas: Number(receipt!.gasUsed) }
-}
-
-export type Receipt = Awaited<ReturnType<typeof confirm>>
-
-export async function issueOneByOne(
-  network: NetworkName,
-  wallet: Wallet,
-  diplomas: { name: string; hash: string }[]
-): Promise<Receipt[]> {
-  const registry = writer(network, wallet)
-  // Test every diploma first, so that one refusal does not leave the list half issued.
-  for (const { name, hash } of diplomas) {
-    try {
-      await registry.issueDiploma.staticCall(hash)
-    } catch (cause) {
-      if (!isError(cause, "CALL_EXCEPTION")) throw cause
-      throw new Error(`${name}: ${explain(cause, network)} Nothing was issued.`, { cause })
-    }
-  }
-  let nonce = await provider(network, "university").getTransactionCount(wallet.address, "pending")
-  const sent: ContractTransactionResponse[] = []
-  for (const { hash } of diplomas) sent.push(await registry.issueDiploma(hash, { nonce: nonce++ }))
-  return Promise.all(sent.map((transaction) => confirm(network, transaction)))
-}
-
-/** Registers a class. If it is already registered, returns its batch, so that lost proofs can be made again. */
-export async function issueClass(network: NetworkName, wallet: Wallet, root: string, label: string) {
-  const known = Number(await reader(network).batchIdOf(root))
-  if (known) return { gas: 0, batchId: known, known: true }
-  const receipt = await confirm(network, await writer(network, wallet).issueBatch(root, label))
-  return { gas: receipt.gas, batchId: Number(await reader(network).batchIdOf(root)), known: false }
-}
-
-export async function revoke(
-  network: NetworkName,
-  wallet: Wallet,
-  hash: string,
-  reason: number,
-  proof?: DiplomaProof
-): Promise<Receipt> {
-  const registry = writer(network, wallet)
-  return confirm(
-    network,
-    proof
-      ? await registry.revokeBatchDiploma(proof.batchId, hash, proof.proof, reason)
-      : await registry.revokeDiploma(hash, reason)
-  )
 }
 
 /** Turns an error into a sentence that says what to do. */

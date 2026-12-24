@@ -12,8 +12,10 @@ import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import { buildBatch, fingerprint, isPdf, proofNames, type DiplomaProof } from "@/lib/proof"
-import { explain, issueClass, issueOneByOne, networks, type NetworkName } from "@/lib/registry"
+import { issueClass, issueOneByOne } from "@/lib/issuer"
+import { buildBatch } from "@/lib/merkle"
+import { fingerprint, isPdf, proofNames, type DiplomaProof } from "@/lib/proof"
+import { explain, networks, type NetworkName } from "@/lib/registry"
 
 type Diploma = { name: string; hash: string }
 type Result = { gas: number; known?: boolean; proofs?: DiplomaProof[] }
