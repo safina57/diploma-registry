@@ -1,6 +1,7 @@
 // Issues real PDF files from the terminal, like the University page of the application.
 // One by one: npm run issue:clique -- one.pdf two.pdf
 // As a class: npm run issue:clique -- --class "GL5 2027" *.pdf   (writes one .proof.json next to each PDF)
+process.env.HARDHAT_NETWORK = process.argv[2]; // set here, because Windows cannot set it in an npm script
 const { readFileSync, writeFileSync } = require("node:fs");
 const path = require("node:path");
 const { ethers } = require("hardhat");
@@ -8,7 +9,7 @@ const { verifier, account, deploymentFile } = require("./network");
 const { fingerprint, buildBatch } = require("./merkle");
 
 async function main() {
-  const args = process.argv.slice(2);
+  const args = process.argv.slice(3);
   const label = args[0] === "--class" ? args.splice(0, 2)[1] : null;
   if (!args.length || label === undefined || label === "") throw new Error('Usage: [--class "class name"] file.pdf ...');
   const files = args.map((file) => path.resolve(process.env.INIT_CWD ?? ".", file));

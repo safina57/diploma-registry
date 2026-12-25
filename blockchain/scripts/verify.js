@@ -1,5 +1,6 @@
 // Checks a PDF from the terminal, with read-only calls to the Verifier node and no account.
 // Usage: npm run verify:clique -- diploma.pdf [diploma.proof.json]
+process.env.HARDHAT_NETWORK = process.argv[2]; // set here, because Windows cannot set it in an npm script
 const { readFileSync } = require("node:fs");
 const path = require("node:path");
 const { ethers } = require("hardhat");
@@ -9,7 +10,7 @@ const { fingerprint } = require("./merkle");
 const STATUS = ["Unknown or invalid", "Valid", "Revoked"];
 
 async function main() {
-  const [pdf, proofFile] = process.argv.slice(2).map((file) => path.resolve(process.env.INIT_CWD ?? ".", file));
+  const [pdf, proofFile] = process.argv.slice(3).map((file) => path.resolve(process.env.INIT_CWD ?? ".", file));
   if (!pdf) throw new Error("Usage: diploma.pdf [diploma.proof.json]");
   const hash = fingerprint(readFileSync(pdf));
   const { address, chainId } = JSON.parse(readFileSync(deploymentFile, "utf8"));

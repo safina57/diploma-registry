@@ -16,5 +16,5 @@ module.exports = {
     pow: { url: "http://127.0.0.1:8545", chainId: 2026 },
     clique: { url: "http://127.0.0.1:8645", chainId: 2027 },
   },
-  gasReporter: { enabled: true, offline: true, noColors: Boolean(process.env.NO_COLOR) },
+  gasReporter: { enabled: true, offline: true, noColors: !process.stdout.isTTY },
 };
