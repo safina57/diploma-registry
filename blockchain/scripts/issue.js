@@ -43,8 +43,15 @@ async function main() {
   }
 
   const { root, proofs } = buildBatch(hashes);
-  console.log(`${label}, ${files.length} diplomas: ${await send(registry.issueBatch(root, label))}`);
-  const batchId = Number(await registry.connect(verifier).batchIdOf(root));
+  const reader = registry.connect(verifier);
+  let batchId = Number(await reader.batchIdOf(root));
+  if (batchId) {
+    // Same as the application: lost proofs can be made again from the PDFs.
+    console.log(`Already issued as batch ${batchId}, no transaction sent`);
+  } else {
+    console.log(`${label}, ${files.length} diplomas: ${await send(registry.issueBatch(root, label))}`);
+    batchId = Number(await reader.batchIdOf(root));
+  }
   files.forEach((file, i) => {
     const proof = { batchId, diplomaHash: hashes[i], proof: proofs[i], merkleRoot: root, contractAddress: address, chainId };
     writeFileSync(file.replace(/(\.pdf)?$/i, ".proof.json"), JSON.stringify(proof, null, 2) + "\n");

@@ -83,6 +83,7 @@ npm run check:clique    # issues, checks and revokes fictional diplomas on the n
   npm run issue:clique -- --class "GL5 2027" class/*.pdf    # as a class, writes the proof files
   npm run verify:clique -- diploma.pdf [diploma.proof.json]
   ```
+- If the proofs of a class are lost, run the same `issue` command again: it finds the batch and writes them again, without a transaction.
 - `scripts/merkle.js` builds the Merkle tree and the proofs.
 - Results, gas figures and the Merkle convention: [docs/contract.md](docs/contract.md).
 
