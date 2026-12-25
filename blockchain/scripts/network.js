@@ -13,11 +13,11 @@ const connect = (url) => new JsonRpcProvider(url, network.config.chainId, { stat
 const university = connect(network.config.url);
 const verifier = connect(network.config.verifierUrl);
 
-/** Unlocks an account in this process only. The key is never sent to a node. */
+/** Unlocks an account in this process only. The key is never sent to a node. Skips files such as .DS_Store. */
 async function account(name) {
   const folder = path.join(secrets, name);
   const keystore = path.join(folder, "keystore");
-  const json = readFileSync(path.join(keystore, readdirSync(keystore)[0]), "utf8");
+  const json = readFileSync(path.join(keystore, readdirSync(keystore).find((file) => file.startsWith("UTC--"))), "utf8");
   const password = readFileSync(path.join(folder, "password"), "utf8").trim();
   return (await Wallet.fromEncryptedJson(json, password)).connect(university);
 }

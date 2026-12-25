@@ -22,7 +22,7 @@ const rpc = Object.fromEntries(
 );
 const keys = new URL("secrets/issuer/", folder);
 const issuer = await Wallet.fromEncryptedJson(
-  readFileSync(new URL(`keystore/${readdirSync(new URL("keystore/", keys))[0]}`, keys), "utf8"),
+  readFileSync(new URL(`keystore/${readdirSync(new URL("keystore/", keys)).find((name) => name.startsWith("UTC--"))}`, keys), "utf8"),
   readFileSync(new URL("password", keys), "utf8").trim(),
 );
 const { address } = JSON.parse(readFileSync(new URL(`../blockchain/deployments/${net}.json`, folder), "utf8"));

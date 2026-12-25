@@ -20,7 +20,7 @@ const height = async () => Number(await verifier.send("eth_blockNumber", []));
 
 // PoW: the University pays with its mining rewards. Clique: the issuer is funded in the genesis.
 const folder = new URL(`secrets/${net === "pow" ? "university" : "issuer"}/`, root);
-const file = readdirSync(new URL("keystore/", folder))[0];
+const file = readdirSync(new URL("keystore/", folder)).find((name) => name.startsWith("UTC--"));
 const wallet = (await Wallet.fromEncryptedJson(
   readFileSync(new URL(`keystore/${file}`, folder), "utf8"),
   readFileSync(new URL("password", folder), "utf8").trim(),
