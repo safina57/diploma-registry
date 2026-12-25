@@ -4,7 +4,7 @@
 // A diploma is issued during each failure. Writes results/<network>.txt and results/<network>.json
 import { execFile } from "node:child_process";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { promisify } from "node:util";
+import { parseEnv, promisify } from "node:util";
 import { Contract, JsonRpcProvider, Wallet, sha256, toUtf8Bytes } from "ethers";
 
 const net = process.argv[2];
@@ -13,12 +13,12 @@ const folder = new URL("../../network/", import.meta.url);
 const run = promisify(execFile);
 const sleep = (seconds) => new Promise((r) => setTimeout(r, seconds * 1000));
 const NODES = ["university", "ministry", "verifier"];
-const port = net === "pow" ? 8545 : 8645;
+const settings = parseEnv(readFileSync(new URL(`${net}/settings.env`, folder), "utf8"));
 const chain = `diplomas-${net}_chain`;
-const verifierIp = `172.30.${net === "pow" ? 1 : 2}.13`;
+const verifierIp = `${settings.SUBNET}.13`;
 
 const rpc = Object.fromEntries(
-  NODES.map((n, i) => [n, new JsonRpcProvider(`http://127.0.0.1:${port + i}`, net === "pow" ? 2026 : 2027, { staticNetwork: true, pollingInterval: 500, cacheTimeout: -1 })]),
+  NODES.map((n) => [n, new JsonRpcProvider(`http://127.0.0.1:${settings[`RPC_${n.toUpperCase()}`]}`, Number(settings.CHAIN_ID), { staticNetwork: true, pollingInterval: 500, cacheTimeout: -1 })]),
 );
 const keys = new URL("secrets/issuer/", folder);
 const issuer = await Wallet.fromEncryptedJson(

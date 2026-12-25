@@ -10,11 +10,8 @@ const deploymentFile = path.join(__dirname, `../deployments/${network.name}.json
 if (!["pow", "clique"].includes(network.name)) throw new Error("Use --network pow or --network clique");
 
 const connect = (url) => new JsonRpcProvider(url, network.config.chainId, { staticNetwork: true, pollingInterval: 500 });
-const universityUrl = new URL(network.config.url);
-const verifierUrl = new URL(universityUrl);
-verifierUrl.port = Number(universityUrl.port) + 2;
-const university = connect(universityUrl.origin);
-const verifier = connect(verifierUrl.origin);
+const university = connect(network.config.url);
+const verifier = connect(network.config.verifierUrl);
 
 /** Unlocks an account in this process only. The key is never sent to a node. */
 async function account(name) {

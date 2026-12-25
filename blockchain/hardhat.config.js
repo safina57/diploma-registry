@@ -1,6 +1,19 @@
+const { readFileSync } = require("node:fs");
+const path = require("node:path");
+const { parseEnv } = require("node:util");
 require("@nomicfoundation/hardhat-ethers");
 require("@nomicfoundation/hardhat-chai-matchers");
 require("hardhat-gas-reporter");
+
+// Same ports and chain ID as the Docker containers.
+const node = (name) => {
+  const settings = parseEnv(readFileSync(path.join(__dirname, `../network/${name}/settings.env`), "utf8"));
+  return {
+    url: `http://127.0.0.1:${settings.RPC_UNIVERSITY}`,
+    verifierUrl: `http://127.0.0.1:${settings.RPC_VERIFIER}`,
+    chainId: Number(settings.CHAIN_ID),
+  };
+};
 
 /** @type import('hardhat/config').HardhatUserConfig */
 module.exports = {
@@ -13,8 +26,8 @@ module.exports = {
   },
   networks: {
     // Transactions go to the University node. Keys come from network/secrets (see scripts/network.js).
-    pow: { url: "http://127.0.0.1:8545", chainId: 2026 },
-    clique: { url: "http://127.0.0.1:8645", chainId: 2027 },
+    pow: node("pow"),
+    clique: node("clique"),
   },
   gasReporter: { enabled: true, offline: true, noColors: !process.stdout.isTTY },
 };

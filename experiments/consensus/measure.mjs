@@ -3,7 +3,7 @@
 import { execFile } from "node:child_process";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { cpus, totalmem } from "node:os";
-import { promisify } from "node:util";
+import { parseEnv, promisify } from "node:util";
 import { JsonRpcProvider, Wallet } from "ethers";
 
 const [net, wantBlocks = "30", wantTx = "15"] = process.argv.slice(2);
@@ -12,10 +12,10 @@ const run = promisify(execFile);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const root = new URL("../../network/", import.meta.url);
 const nodes = ["university", "ministry", "verifier"];
-const port = net === "pow" ? 8545 : 8645;
+const settings = parseEnv(readFileSync(new URL(`${net}/settings.env`, root), "utf8"));
 
-const university = new JsonRpcProvider(`http://127.0.0.1:${port}`, undefined, { staticNetwork: true });
-const verifier = new JsonRpcProvider(`http://127.0.0.1:${port + 2}`, undefined, { staticNetwork: true });
+const university = new JsonRpcProvider(`http://127.0.0.1:${settings.RPC_UNIVERSITY}`, undefined, { staticNetwork: true });
+const verifier = new JsonRpcProvider(`http://127.0.0.1:${settings.RPC_VERIFIER}`, undefined, { staticNetwork: true });
 const height = async () => Number(await verifier.send("eth_blockNumber", []));
 
 // PoW: the University pays with its mining rewards. Clique: the issuer is funded in the genesis.
