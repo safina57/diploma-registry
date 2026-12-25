@@ -11,7 +11,7 @@
 | Theft of the administrator's key | Elevation of privilege | The attacker makes themselves an issuer | Separate account, not used for daily work. Role changes leave an event | Several signatures and a delay before a role change |
 | Unavailable node | Denial of service | No verification on that node | Each actor has its own copy. Clique continues with two signers out of three (test 4) | More signers, second node for each actor, monitoring |
 | Synchronisation problem or partition | Denial of service, Tampering | A recent diploma is missing on one side, or a result changes after reconnection | Automatic resynchronisation, and the valid chain with the most accumulated work replaces the other (test 3) | Wait for several blocks, warn when the last block is old |
-| Unauthorised access to the RPC interface | Information disclosure, Elevation of privilege | Reading of the register, transactions from an unlocked account, overload | Ports open on this computer only. `admin`, `personal`, `miner` and `clique` are not exposed. No CORS | Read-only RPC node without any account, authentication, request limits |
+| Unauthorised access to the RPC interface | Information disclosure, Elevation of privilege | Reading of the register, transactions from an unlocked account, overload | Ports open on this computer only. `admin`, `personal`, `miner` and `clique` are not exposed. No CORS. Requests made for another host name are refused, which stops DNS rebinding from a web page | Read-only RPC node without any account, authentication, request limits |
 | Personal data on the blockchain | Information disclosure | Permanent publication, conflict with the right to erasure | Only fingerprints and roots. The revocation reason comes from a fixed list | Add a random value to the file before hashing |
 
 Scenarios are described in [application.md](application.md), tests in [the resilience results](../experiments/resilience/README.md).
@@ -25,6 +25,7 @@ On the Clique University node, the RPC port was queried without any password:
 | `eth_accounts` | Lists the sealing account, unlocked because Clique needs it. Empty on PoW |
 | `eth_sign`, `eth_sendTransaction` from the sealing account | Accepted |
 | `eth_sendTransaction` from the `issuer` account | Refused, the account is not on the node |
+| Any request with a foreign `Host` header | Refused, `invalid host specified` |
 | `admin_peers`, `personal_listAccounts`, `clique_getSigners`, `miner_stop` | Not available |
 
 Someone who reaches this port could spend the funds of the sealing account, but could not issue or revoke a diploma. The ports are open on this computer only.

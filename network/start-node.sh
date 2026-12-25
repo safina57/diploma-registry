@@ -8,9 +8,11 @@ fi
 
 SEALER=$(cat /secrets/address)
 
+# --http.vhosts refuses requests made for another host name. Without it, a web page could reach the node of a
+# visitor through DNS rebinding and use the unlocked sealing account.
 set -- --datadir /data --networkid "$CHAIN_ID" --identity "$NODE" \
   --syncmode full --nodiscover \
-  --http --http.addr 0.0.0.0 --http.vhosts '*' --http.api eth,net,web3
+  --http --http.addr 0.0.0.0 --http.vhosts localhost --http.api eth,net,web3
 
 if [ "$NETWORK" = pow ]; then
   # University and Ministry mine with one thread. The Verifier only follows.
