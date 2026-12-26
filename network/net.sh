@@ -64,12 +64,23 @@ split() { # remove the links between node $1 and the others, on both sides
   done
 }
 
+wait_ready() { # node. A node that crashes at the start must not block this script for ever
+  for _ in $(seq 60); do
+    js "$1" net.version >/dev/null 2>&1 && return
+    [ "$(docker inspect -f '{{.State.Running}}' "$NET-$1")" = true ] || break
+    sleep 1
+  done
+  echo "$NET-$1 does not answer. Its last messages:" >&2
+  docker logs --tail 5 "$NET-$1" >&2
+  exit 1
+}
+
 connect() { # link every pair of running nodes with admin.addPeer
   running=
   for n in $NODES; do
     [ "$(docker inspect -f '{{.State.Running}}' "$NET-$n")" = true ] || continue
     running="$running $n"
-    until js "$n" 'net.version' >/dev/null 2>&1; do sleep 1; done
+    wait_ready "$n"
   done
   for a in $running; do
     address=$(enode "$a")
