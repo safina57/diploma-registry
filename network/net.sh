@@ -37,7 +37,7 @@ new_account() { # folder
 setup() { # safe to run again: only creates what is missing
   mkdir -p secrets
   for a in $NODES issuer admin; do
-    [ -f "secrets/$a/address" ] || { new_account "secrets/$a"; echo "$a $(cat secrets/$a/address)"; }
+    [ -f "secrets/$a/address" ] || { new_account "secrets/$a"; echo "$a $(cat "secrets/$a/address")"; }
   done
   [ -f clique/genesis.json ] && return
   signers=$(for n in $NODES; do sed 's/^0x//' "secrets/$n/address"; done | sort | tr -d '\n')
@@ -106,7 +106,7 @@ status() {
 
 roles() {
   names=
-  for n in $NODES; do names="$names'$(cat secrets/$n/address)':'$n',"; done
+  for n in $NODES; do names="$names'$(cat "secrets/$n/address")':'$n',"; done
   if [ "$NET" = pow ]; then
     for n in $NODES; do echo "$n: eth.mining = $(js "$n" eth.mining)"; done
     who='eth.getBlock(i).miner'

@@ -1,0 +1,48 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  HARDHAT_DISABLE_TELEMETRY_PROMPT: "true"
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: blockchain } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm, cache-dependency-path: blockchain/package-lock.json }
+      - run: npm ci
+      - run: npm test
+
+  app:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: app } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            app/package-lock.json
+            blockchain/package-lock.json
+      - run: npm ci
+      - run: npm ci # the app tests compare their Merkle tree with the contract scripts
+        working-directory: blockchain
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build # also checks the types
+
+  network:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: shellcheck network/net.sh network/start-node.sh
