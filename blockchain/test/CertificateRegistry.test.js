@@ -124,6 +124,43 @@ describe("CertificateRegistry", () => {
       await rejects(registry.issueBatch(root, "Class again"), "AlreadyRegistered");
     });
 
+    it("rejects a revocation in a batch that is repeated or without a reason", async () => {
+      const rejects = (call, error) => expect(call).to.be.revertedWithCustomError(registry, error);
+      await registry.issueBatch(root, "Class");
+      const revoke = (reason) => registry.revokeBatchDiploma(1, classHashes[0], proofs[0], reason);
+      await rejects(revoke(Reason.None), "ReasonRequired");
+      await revoke(Reason.Fraud);
+      await rejects(revoke(Reason.Fraud), "AlreadyRevoked");
+    });
+
+    it("rejects the single issue of a diploma already revoked in a batch", async () => {
+      await registry.issueBatch(root, "Class");
+      await registry.revokeBatchDiploma(1, classHashes[0], proofs[0], Reason.Fraud);
+      await expect(registry.issueDiploma(classHashes[0]))
+        .to.be.revertedWithCustomError(registry, "AlreadyRegistered")
+        .withArgs(classHashes[0]);
+    });
+
+    it("keeps batches separate, and revokes a diploma in all of them", async () => {
+      const second = buildBatch([classHashes[0], modified]);
+      await registry.issueBatch(root, "Class");
+      await registry.issueBatch(second.root, "Second class");
+      expect(await registry.verifyBatchDiploma(2, classHashes[0], proofs[0])).to.equal(Status.Unknown);
+      expect(await registry.verifyBatchDiploma(2, classHashes[0], second.proofs[0])).to.equal(Status.Valid);
+      await registry.revokeBatchDiploma(2, classHashes[0], second.proofs[0], Reason.Fraud);
+      expect(await registry.verifyBatchDiploma(1, classHashes[0], proofs[0])).to.equal(Status.Revoked);
+      expect(await registry.verifyBatchDiploma(2, modified, second.proofs[1])).to.equal(Status.Valid);
+    });
+
+    it("does not accept a node of the tree as a diploma", async () => {
+      // Without the hash of the leaves, the root and the nodes, which are in the proofs, would all pass as diplomas.
+      const pair = buildBatch(classHashes.slice(0, 2));
+      const [first, second] = pair.proofs.map((proof) => proof[0]);
+      await registry.issueBatch(pair.root, "Class");
+      expect(await registry.verifyBatchDiploma(1, pair.root, [])).to.equal(Status.Unknown);
+      expect(await registry.verifyBatchDiploma(1, first, [second])).to.equal(Status.Unknown);
+    });
+
     it("lets only the ADMIN manage issuers, and the ADMIN cannot issue", async () => {
       const role = await registry.ISSUER_ROLE();
       await refusedFor(registry.connect(admin).issueDiploma(diploma), admin);

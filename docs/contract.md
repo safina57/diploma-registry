@@ -33,9 +33,9 @@ This is the standard tree of OpenZeppelin. The contract uses `MerkleProof`, and 
 
 ## Tests
 
-13 tests pass on the local Hardhat network: 8 main cases and 5 for the other rules (revocation inside a batch, unauthorised revocation, invalid revocations, invalid or repeated batch, role management).
+17 tests pass on the local Hardhat network: 8 main cases and 9 for the other rules (revocation inside a batch, unauthorised revocation, invalid revocations, invalid or repeated batch, diploma revoked in a batch then issued alone, diploma in two batches, node of the tree presented as a diploma, role management).
 
-As a check of the tests themselves, three faults were introduced in a copy of the contract: single leaf hash, issue without role control, double issue allowed. Each one made two tests fail.
+As a check of the tests themselves, three faults were introduced in a copy of the contract: single leaf hash, issue without role control, double issue allowed. Each one made two tests fail. A fourth fault, a diploma revoked in a batch that can be issued again alone, makes one test fail.
 
 ## Deployment
 
@@ -54,7 +54,7 @@ The addresses are the same because an address depends only on the deployer and i
 
 Gas used, read in the receipts of the first check on each network.
 
-| Operation | Hardhat (average) | PoW | Clique |
+| Operation | Hardhat (maximum) | PoW | Clique |
 |---|---|---|---|
 | Issue one diploma | 48,353 | 48,341 | 48,353 |
 | Issue a class of 10 (root) | 139,505 | 139,625 | 139,613 |

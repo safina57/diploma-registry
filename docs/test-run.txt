@@ -15,10 +15,14 @@
       ✔ rejects a revocation by an unauthorised account
       ✔ rejects a revocation that is unknown, repeated or without a reason
       ✔ rejects an empty hash and a batch registered twice
+      ✔ rejects a revocation in a batch that is repeated or without a reason
+      ✔ rejects the single issue of a diploma already revoked in a batch
+      ✔ keeps batches separate, and revokes a diploma in all of them
+      ✔ does not accept a node of the tree as a diploma
       ✔ lets only the ADMIN manage issuers, and the ADMIN cannot issue
 
 
-  13 passing (136ms)
+  17 passing (406ms)
 
 ················································································································
 |  Solidity and Network Configuration                                                                          │
@@ -33,11 +37,11 @@
 ···························|·················|···············|·················|················|···············
 |      grantRole           ·              -  ·            -  ·         51,428  ·             1  ·           -  │
 ···························|·················|···············|·················|················|···············
-|      issueBatch          ·              -  ·            -  ·        139,505  ·             7  ·           -  │
+|      issueBatch          ·        122,489  ·      139,505  ·        138,087  ·            12  ·           -  │
 ···························|·················|···············|·················|················|···············
 |      issueDiploma        ·              -  ·            -  ·         48,353  ·             9  ·           -  │
 ···························|·················|···············|·················|················|···············
-|      revokeBatchDiploma  ·              -  ·            -  ·         56,021  ·             2  ·           -  │
+|      revokeBatchDiploma  ·         53,792  ·       56,021  ·         55,276  ·             5  ·           -  │
 ···························|·················|···············|·················|················|···············
 |      revokeDiploma       ·              -  ·            -  ·         32,754  ·             4  ·           -  │
 ···························|·················|···············|·················|················|···············
