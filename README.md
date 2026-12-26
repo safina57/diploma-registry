@@ -24,10 +24,10 @@ Mohamed Amine Haouas, Kacem Mathlouthi, Oussema Kraiem, Mootez Souilem.
 |---|---|
 | Docker with Compose | tested with Docker 29.8 and Compose 5.6, about 4 GB of memory for the PoW network |
 | Geth | 1.11.6, from the `ethereum/client-go:v1.11.6` image, nothing to install |
-| Node.js | tested with 26.8 |
+| Node.js | 24 or newer, tested with 24.22 and 26.8 |
 | Hardhat, Solidity | 2.x and 0.8.28, installed by `npm install` |
 | uv | only to draw the graphs again |
-| Bash and OpenSSL | included on macOS and Linux, use WSL on Windows |
+| Bash and OpenSSL | included on macOS and Linux. On Windows, use Git Bash, or WSL for the resilience tests |
 
 Geth 1.11.6 supports both Ethash (PoW, removed in 1.12) and Clique (PoA, removed in 1.14).
 

@@ -2,6 +2,7 @@
 # Manage the two 3-node networks. Usage: ./net.sh <command> [pow|clique] [node]
 set -euo pipefail
 cd "$(dirname "$0")"
+export MSYS_NO_PATHCONV=1 # Git Bash on Windows must not translate the paths inside the containers
 
 NODES="university ministry verifier"
 IMAGE=ethereum/client-go:v1.11.6
