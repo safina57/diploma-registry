@@ -4,9 +4,19 @@ GL5 Blockchain project, INSAT, 2026/2027.
 
 A university issues diplomas by recording their SHA-256 hash (or the Merkle root of a whole class) in the `CertificateRegistry` smart contract. A recruiter checks a PDF through read only calls to the Verifier node. PDFs and personal data never go on chain.
 
-## Team
+**Demo video, 8 scenarios:** [demo.mp4](https://github.com/safina57/diploma-registry/releases/download/final/demo.mp4)
 
-Mohamed Amine Haouas, Kacem Mathlouthi, Oussema Kraiem, Mootez Souilem.
+[Quick start](#quick-start) · [Prerequisites](#prerequisites-and-versions) · [Networks](#networks) · [Contract](#smart-contract) · [Application](#web-application) · [Documentation](#documentation) · [Team](#team)
+
+## Quick start
+
+With Docker running, from the repository root:
+
+```sh
+cd network && ./net.sh setup && ./net.sh up clique
+cd ../blockchain && npm install && npm run deploy:clique
+cd ../app && npm install && npm run dev   # http://localhost:5173
+```
 
 ## Structure
 
@@ -16,7 +26,7 @@ Mohamed Amine Haouas, Kacem Mathlouthi, Oussema Kraiem, Mootez Souilem.
 | `blockchain` | Hardhat project: contract, tests, deployment scripts |
 | `app` | Web application: verification page, University page, fictional diplomas |
 | `experiments` | Scripts, raw data and graphs (consensus, gas, resilience) |
-| `docs` | [Feasibility report](docs/report.pdf), bibliography, captures, contract, application, STRIDE |
+| `docs` | Report and notes, see [Documentation](#documentation) |
 
 ## Prerequisites and versions
 
@@ -31,7 +41,7 @@ Mohamed Amine Haouas, Kacem Mathlouthi, Oussema Kraiem, Mootez Souilem.
 
 Geth 1.11.6 supports both Ethash (PoW, removed in 1.12) and Clique (PoA, removed in 1.14).
 
-## Start the networks
+## Networks
 
 ```sh
 cd network
@@ -60,7 +70,7 @@ cd network
 - Captures of both networks in sync are in `docs/captures`.
 - The `issuer` account belongs to the University and issues diplomas. The `admin` account deploys the contract and manages roles. Both are separate from the sealing accounts and are never unlocked on a node.
 
-## Test and deploy the contract
+## Smart contract
 
 ```sh
 cd blockchain
@@ -87,7 +97,7 @@ npm run check:clique    # issues, checks and revokes fictional diplomas on the n
 - `scripts/merkle.js` builds the Merkle tree and the proofs.
 - Results, gas figures and the Merkle convention: [docs/contract.md](docs/contract.md).
 
-## Run the applications
+## Web application
 
 Deploy the contract first (see above) and keep the network running.
 
@@ -104,10 +114,17 @@ npm run diplomas        # creates the 12 fictional diplomas again
 - The proof files in `app/samples/proofs` belong to the contract and batch of the computer that issued them. On another computer, issue the class and download new ones.
 - Demo of scenarios 1 to 6 and technical choices: [docs/application.md](docs/application.md).
 
-## Reproduce the measurements
+## Documentation
 
-Consensus, gas and resilience: see [experiments](experiments/README.md) for the results, the commands and the graphs. The threat analysis is in [docs/stride.md](docs/stride.md).
+| Document | Content |
+|---|---|
+| [Feasibility report](docs/report.pdf) | The full project report |
+| [Contract](docs/contract.md) | Results, gas figures, Merkle convention |
+| [Application](docs/application.md) | Scenarios 1 to 6 and technical choices |
+| [Experiments](experiments/README.md) | Consensus, gas and resilience: results, commands, graphs |
+| [STRIDE](docs/stride.md) | Threat analysis |
+| [Bibliography](docs/bibliography.pdf) | Bibliographic note |
 
-## Demo video
+## Team
 
-The 8 scenarios: [demo.mp4](https://github.com/safina57/diploma-registry/releases/download/final/demo.mp4).
+Mohamed Amine Haouas, Kacem Mathlouthi, Oussema Kraiem, Mootez Souilem.
